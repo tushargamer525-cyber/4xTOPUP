@@ -1674,19 +1674,7 @@ async function loadGamesAndCategories() {
 
         const apiURL = `https://bhauxinfo2.vercel.app/bhau?uid=${uid}&region=BD&key=YOUR_API_KEY_HERE`;
 
-        fetch(apiURL)
-            .then(res => res.json())
-            .then(data => {
-                let name =
-                    (data.basicInfo && data.basicInfo.nickname) ||
-                    data.nickname ||
-                    "Invalid UID ";
-
-                box.innerHTML = name; 
-            })
-            .catch(() => {
-                box.innerHTML = "No nickname found!";
-            });
+        
     }
 
     // --- OTHER HELPERS ---
@@ -2088,6 +2076,44 @@ const num = data[fieldKey] || "Not Available";
         });
     }
 
+</script>
+<script>
+async function uidCheck() {
+    const uid = document.getElementById('game-player-id').value.trim();
+    const btn = document.getElementById('uidCheckBtn');
+    
+    if (!uid) {
+        alert("অনুগ্রহ করে আগে Player Id দিন!");
+        return;
+    }
+
+    const oldText = btn.innerHTML;
+    btn.innerHTML = "Checking... ⏳";
+
+    // 🔥 এখানেই আপনার লিংকটা বসানো হলো 🔥
+    const apiUrl = `https://auraffxserverinfocheckerapi.onrender.com/api/player?uid=${uid}`;
+
+    try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        if (data && data.name) {
+            btn.innerHTML = "✅ " + data.name;
+            btn.classList.add('bg-green-600');
+        } else {
+            btn.innerHTML = "❌ Invalid UID";
+            btn.classList.add('bg-black');
+        }
+    } catch (error) {
+        btn.innerHTML = "❌ Server Error";
+        btn.classList.add('bg-black');
+    }
+
+    setTimeout(() => {
+        btn.innerHTML = oldText;
+        btn.classList.remove('bg-green-600', 'bg-black');
+    }, 4000);
+}
 </script>
 </body>
 </html>
