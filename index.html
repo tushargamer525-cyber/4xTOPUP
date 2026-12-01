@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DRL TOPUP</title>
+    <title>4X TOPUP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Bree+Serif&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
@@ -172,16 +172,59 @@
             border-bottom-right-radius: 6px;
             z-index: 10;
         }
+/* একদম সঠিক এবং একটানা হার্টবিট অ্যানিমেশন */
+.heartbeat-svg path {
+    stroke-dasharray: 80; /* পুরো লাইনের সাইজ */
+    stroke-dashoffset: 80; /* শুরুতে লাইনটা লুকানো থাকবে */
+    animation: heartBeatAnim 1.5s linear infinite;
+}
 
+@keyframes heartBeatAnim {
+    0% { stroke-dashoffset: 80; }
+    100% { stroke-dashoffset: -80; } /* লাইনটা বাম থেকে ডানে ছুটে যাবে */
+}
+
+@keyframes marquee {
+    0% { left: 100%; }
+    100% { left: -100%; }
+}
+.animate-marquee {
+    position: relative;
+    display: inline-block;
+    animation: marquee 12s linear infinite;
+}
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+/* হালকা পালস এনিমেশন (Add Money বাটনের জন্য) */
+@keyframes lightPulse {
+    0% { transform: scale(1); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.5); }
+    50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.8); }
+    100% { transform: scale(1); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.5); }
+}
+.animate-light-pulse {
+    animation: lightPulse 2s infinite ease-in-out;
+}
     </style>
 </head>
 <body class="select-none bg-slate-50">
 
 <div id="app-content" class="relative max-w-md mx-auto bg-slate-50 min-h-screen shadow-2xl">
     <header class="bg-white/90 backdrop-blur-md p-4 sticky top-0 z-40 flex justify-between items-center shadow-sm">
-        <div class="flex items-center gap-2">
-            <img id="header-logo-img" src="https://placehold.co/150x50?text=Logo" class="h-16 object-contain">
-        </div>
+  <div class="flex items-center gap-2">
+    <!-- আপনার লোগো -->
+    <img id="header-logo-img" src="https://placehold.co/150x50?text=Logo" class="h-12 object-contain">
+    
+    <!-- নতুন গোল্ডেন ব্র্যান্ড নাম -->
+    <div class="flex flex-col justify-center">
+        <h1 class="text-yellow-500 font-extrabold text-[14px] tracking-widest leading-none text-left" style="font-family: 'Bree Serif', serif; text-shadow: 1px 1px 0 #b8860b, -1px -1px 0 #b8860b, 1px -1px 0 #b8860b, -1px 1px 0 #b8860b;">
+            TUSHAR BD
+        </h1>
+        <h2 class="text-yellow-600 font-bold text-[11px] tracking-widest leading-none mt-1 text-left">
+            4XTOPUP
+        </h2>
+    </div>
+</div>
         <div id="header-balance-container" class="hidden bg-sky-500 px-4 py-2 rounded-full text-sm font-bold text-white border border-sky-600 shadow-md">
             <i class="fas fa-wallet mr-1"></i> ৳ <span id="header-balance">0</span>
         </div>
@@ -192,17 +235,33 @@
         </div>
     </header>
 
-    <div id="notice-section" class="mb-0 px-3">
-        <div class="bg-sky-500 text-white p-4 relative">
-            <button onclick="this.parentElement.parentElement.style.display='none'" class="absolute top-2 right-2 text-white/80 hover:text-white transition">
-                <i class="fas fa-times text-sm"></i>
-            </button>
-            <div class="pr-6">
-                <div class="font-bold text-sm mb-1">Notice</div>
-                <div id="notice-text" class="text-sm">স্বাগতম আমাদের অ্যাপে...</div>
+<div id="notice-section" class="mb-2 px-3 mt-1">
+    <!-- পুরো বক্সের ব্যাকগ্রাউন্ড সাদা করা হয়েছে এবং বর্ডার দেওয়া হয়েছে -->
+    <div class="bg-white rounded-xl shadow-sm flex items-center relative h-11 overflow-hidden border border-gray-200">
+        
+        <!-- বাম দিকের NOTICE ব্যাজ (নীল রঙের) -->
+        <div class="bg-[#3b82f6] h-full px-3 flex items-center gap-2 flex-shrink-0 z-10 rounded-r-lg">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+            </span>
+            <span class="text-white font-bold text-[10px] tracking-widest">NOTICE</span>
+        </div>
+        
+        <!-- স্ক্রলিং টেক্সট কন্টেইনার (সাদা ব্যাকগ্রাউন্ড) -->
+        <div class="flex-1 overflow-hidden relative h-full flex items-center bg-white">
+            <!-- এখানেই জাভাস্ক্রিপ্ট টেক্সট বসাবে, লেখার কালার গাঢ় করা হয়েছে -->
+            <div id="notice-text" class="whitespace-nowrap text-gray-800 text-sm font-semibold animate-marquee pl-3 pr-10">
+                স্বাগতম আমাদের অ্যাপে...
             </div>
         </div>
+        
+        <!-- ডান দিকের ক্লোজ বাটন -->
+        <button onclick="document.getElementById('notice-section').style.display='none'" class="px-3 h-full text-gray-400 hover:text-red-500 transition flex-shrink-0 z-10 bg-white">
+            <i class="fas fa-times text-sm"></i>
+        </button>
     </div>
+</div>
 
     <main class="p-3 relative pb-20">
         
@@ -242,7 +301,7 @@
                     </button>
 
                     <div class="mt-6 text-center text-sm text-gray-600">
-                        New user to DRL topup.com? <button onclick="toggleAuth('register')" class="text-sky-600 font-bold hover:underline">Register Now</button>
+                        New user to 4x topup.com? <button onclick="toggleAuth('register')" class="text-sky-600 font-bold hover:underline">Register Now</button>
                     </div>
                 </div>
 
@@ -292,55 +351,102 @@
         </section>
 
         <section id="home-sec" class="animate-fade-in pb-8">
-            <div id="banner-container" class="mb-6 overflow-hidden shadow-md h-44 bg-gray-200 relative group">
-                <div id="slider-wrapper" class="flex h-full w-full transition-transform duration-500 ease-out">
-                    <img src="https://placehold.co/600x300/29b6f6/FFF?text=Loading..." class="w-full h-full object-cover flex-shrink-0">
-                </div>
-                <div id="slider-dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-10"></div>
-            </div>
-  <div class="grid grid-cols-3 gap-3 mb-5 px-2">
-                <a id="home-whatsapp" href="#" class="bg-white py-3 px-3 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.05)] border border-gray-100 flex items-center justify-between active:scale-95 transition h-12 no-underline">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center bg-green-50 flex-shrink-0">
-                        <i class="fab fa-whatsapp text-xl text-[#25D366]"></i>
-                    </div>
-                    <span class="text-[12px] font-bold text-gray-700 lang-auto">WhatsApp</span>
-                </a>
+        <div id="banner-container" class="mb-6 overflow-hidden shadow-md h-44 bg-gray-200 relative group">
+    
+<div id="banner-container" class="mb-6 overflow-hidden shadow-md h-44 bg-gray-200 relative group">
+    
+    <div id="slider-wrapper" class="flex h-full w-full transition-transform duration-500 ease-out">
+        <img src="https://placehold.co/600x300/29b6f6/FFF?text=Loading..." class="w-full h-full object-cover flex-shrink-0">
+    </div>
+    <div id="slider-dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-10"></div>
+</div>
 
-                <a id="home-telegram" href="#" class="bg-white py-3 px-3 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.05)] border border-gray-100 flex items-center justify-between active:scale-95 transition h-12 no-underline">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center bg-blue-50 flex-shrink-0">
-                        <i class="fab fa-telegram-plane text-xl text-[#0088cc]"></i>
-                    </div>
-                    <span class="text-[12px] font-bold text-gray-700 lang-auto">Telegram</span>
-                </a>
+    <div id="slider-wrapper" class="flex h-full w-full transition-transform duration-500 ease-out">
+        <img src="https://placehold.co/600x300/29b6f6/FFF?text=Loading..." class="w-full h-full object-cover flex-shrink-0">
+    </div>
+    <div id="slider-dots" class="absolute bottom-3 left-0 right-0 flex justify-center gap-2 z-10"></div>
+</div>
+<!-- নতুন প্রিমিয়াম সোশ্যাল মিডিয়া বক্স -->
+<div class="grid grid-cols-2 gap-3 mb-5 px-2">
+    
+    <!-- ১. YouTube -->
+    <a id="home-youtube" href="https://www.youtube.com/@TusharGamer-i8x" target="_blank" class="bg-[#3b82f6] hover:bg-blue-600 rounded-xl p-3 flex items-center gap-3 shadow-[0_4px_12px_rgba(59,130,246,0.3)] active:scale-95 transition-all no-underline">
+        <i class="fab fa-youtube text-2xl text-white"></i>
+        <div class="flex flex-col text-white text-left">
+            <span class="text-[10px] uppercase opacity-80 leading-tight tracking-wider">Channel</span>
+            <span class="text-sm font-bold leading-tight">YouTube</span>
+        </div>
+    </a>
 
-                <a id="home-app-dl" href="#" target="_blank" class="bg-white py-3 px-3 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.05)] border border-gray-100 flex items-center justify-between active:scale-95 transition h-12 no-underline">
-                    <div class="w-8 h-8 rounded-full overflow-hidden shadow-sm flex-shrink-0">
-                        <img src="https://i.ibb.co/0j8Jxx63/Screenshot-20260811-023509.jpg" 
-                             class="w-full h-full object-cover" alt="App DL">
-                    </div>
-                    <span class="text-[12px] font-bold text-gray-700 leading-tight lang-auto">Telegram<br>Support</span>
-                </a>
-            </div>
-            
+    <!-- ২. TikTok -->
+    <a id="home-tiktok" href="https://www.tiktok.com/@tushar.bd.gaming1" target="_blank" class="bg-[#3b82f6] hover:bg-blue-600 rounded-xl p-3 flex items-center gap-3 shadow-[0_4px_12px_rgba(59,130,246,0.3)] active:scale-95 transition-all no-underline">
+        <i class="fab fa-tiktok text-xl text-white"></i>
+        <div class="flex flex-col text-white text-left">
+            <span class="text-[10px] uppercase opacity-80 leading-tight tracking-wider">Channel</span>
+            <span class="text-sm font-bold leading-tight">TikTok</span>
+        </div>
+    </a>
+
+    <!-- ৩. Telegram -->
+    <a id="home-telegram" href="https://t.me/xtopupff" target="_blank" class="bg-[#3b82f6] hover:bg-blue-600 rounded-xl p-3 flex items-center gap-3 shadow-[0_4px_12px_rgba(59,130,246,0.3)] active:scale-95 transition-all no-underline">
+        <i class="fab fa-telegram-plane text-xl text-white"></i>
+        <div class="flex flex-col text-white text-left">
+            <span class="text-[10px] uppercase opacity-80 leading-tight tracking-wider">Channel</span>
+            <span class="text-sm font-bold leading-tight">Telegram</span>
+        </div>
+    </a>
+
+    <!-- ৪. WhatsApp -->
+    <a id="home-whatsapp" href="https://wa.me/8801859731727" target="_blank" class="bg-[#3b82f6] hover:bg-blue-600 rounded-xl p-3 flex items-center gap-3 shadow-[0_4px_12px_rgba(59,130,246,0.3)] active:scale-95 transition-all no-underline">
+        <i class="fab fa-whatsapp text-2xl text-white"></i>
+        <div class="flex flex-col text-white text-left">
+            <span class="text-[10px] uppercase opacity-80 leading-tight tracking-wider">Support</span>
+            <span class="text-sm font-bold leading-tight">WhatsApp</span>
+        </div>
+    </a>
+
+</div>
+              
             <div id="services-list" class="space-y-6 mb-8">
                 <div class="col-span-3 text-center py-10"><i class="fas fa-spinner fa-spin text-sky-500"></i> Loading Games...</div>
             </div>
 
             <div class="mt-8 mb-6">
-                <h3 class="text-center font-bold text-gray-700 text-xl mb-3 lang-auto" style="letter-spacing: 0.5px">Latest Orders</h3>
-                <div id="latest-orders-list" class="space-y-3 px-1">
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between animate-pulse">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
-                            <div>
-                                <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-                                <div class="h-3 bg-gray-200 rounded w-32"></div>
-                            </div>
-                        </div>
-                        <div class="h-6 bg-gray-200 rounded-full w-20"></div>
-                    </div>
+     <!-- নতুন ফাইনাল লাইভ অর্ডার সেকশন -->
+<div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden mb-6 mt-4">
+    
+    <!-- হেডার: কার্ভ বক্স, লাইভ ডট এবং হার্টবিট অ্যানিমেশন -->
+    <div class="flex items-center justify-between p-4 border-b border-gray-100 bg-gray-50/50">
+        <div class="flex items-center gap-3">
+            <!-- ব্যাগ আইকন -->
+            <div class="bg-pink-100 text-pink-600 p-2.5 rounded-xl text-xl shadow-sm">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div>
+                <h3 class="text-[17px] font-bold text-gray-800">Recent Orders</h3>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]"></span>
+                    <span class="text-[13px] text-green-500 font-bold tracking-wide">Live</span>
+                    <!-- নতুন মোটা হার্টবিট এবং লাল গ্লোয়িং ডট -->
+                    <svg class="w-12 h-6 text-green-500 heartbeat-svg" viewBox="0 0 50 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M0,10 L10,10 L15,0 L20,20 L25,5 L30,10 L50,10"></path>
+                        <circle r="2.5" fill="#ef4444" class="glow-dot"></circle>
+                    </svg>
                 </div>
             </div>
+        </div>
+        <!-- রিফ্রেশ বাটন -->
+        <button class="text-gray-400 hover:text-gray-700 p-2 rounded-full hover:bg-gray-200 transition">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+    
+    <!-- অর্ডার লিস্টের কন্টেইনার (এখানে স্ক্রল হবে) -->
+    <!-- আইডি আগের মতোই 'latest-orders-list' রাখা হয়েছে যাতে আপনার জাভাস্ক্রিপ্ট কাজ করে -->
+ <div id="latest-orders-list" class="p-3 space-y-2 bg-gray-50/30">
+        <!-- জাভাস্ক্রিপ্ট এখানে অর্ডারগুলো বসাবে -->
+    </div>
+</div>
 
             <div id="promo-banner-container" class="mt-8 mb-6 px-1 hidden">
                 <a id="promo-banner-link" href="#" target="_blank" class="block w-full aspect-video rounded-xl overflow-hidden shadow-md">
@@ -351,7 +457,7 @@
             <div class="mt-8 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                 <div class="text-center mb-5">
                     <img id="about-logo-img" src="https://placehold.co/150x50?text=Logo" class="h-10 mx-auto object-contain mb-2">
-                    <h2 id="about-site-name" class="text-lg font-bold text-gray-800 lang-auto">DRL TOP UP SHOP</h2>
+                    <h2 id="about-site-name" class="text-lg font-bold text-gray-800 lang-auto">TUSHAR TOP UP SHOP</h2>
                     <p class="text-sm text-gray-500 mt-1">Free Fire Diamond TopUp<br>Largest TopUp Site In Bangladesh</p>
                 </div>
 
@@ -407,7 +513,7 @@
 
                 <div class="text-center border-t border-gray-200 pt-4 mt-6">
                     <p class="text-xs text-gray-500">
-              © 2026 DRL TOPUP | All Rights Reserved | Developed By <a href="https://t.me/gfxrahulvai" target="_blank" class="font-bold text-sky-600 no-underline hover:underline">ROBIUL</a>
+              © 2026 TUSHAR BD TOPUP | All Rights Reserved | Developed By <a href="https://www.tiktok.com/@tushar.bd.gaming1" target="_blank" class="font-bold text-sky-600 no-underline hover:underline">TUSHAR</a>
                    </p>
                 </div>
             </div>
@@ -426,12 +532,18 @@
             </div>
         </section>
 
-        <section id="history-sec" class="hidden animate-fade-in pb-24">
-            <div class="bg-white border-b border-gray-200 px-4 py-3">
-                <h2 class="text-lg font-bold text-gray-800">Order History</h2>
-            </div>
-            <div id="history-list" class="px-4 py-3">
-                </div>
+  <section id="history-sec" class="hidden animate-fade-in pb-24">
+    <div class="bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center">
+        <h2 class="text-lg font-bold text-gray-800">Order History</h2>
+        <!-- Redeem Code Button -->
+        <a href="https://shop.garena.my/?channel=202953" target="_blank" class="bg-[#3b82f6] hover:bg-blue-600 text-white text-xs font-bold py-2 px-4 rounded-lg shadow-md transition-colors flex items-center gap-2 no-underline">
+            <i class="fas fa-external-link-alt"></i> Redeem Code
+        </a>
+    </div>
+    <div id="history-list" class="px-4 py-3">
+        <!-- জাভাস্ক্রিপ্ট এখানে কার্ডগুলো বসাবে -->
+    </div>
+</section>
         </section>
 
         <section id="topup-sec" class="hidden animate-fade-in pb-10 bg-slate-50">
@@ -531,50 +643,69 @@
 
         <section id="addmoney-sec" class="hidden animate-fade-in pb-20 bg-[#f8fafc] min-h-screen">
             
-            <div id="am-step-1" class="step-transition">
-                <div class="bg-white p-6 shadow-sm border-b border-gray-100 mb-6">
-                    <h2 class="font-bold text-lg text-gray-800 uppercase tracking-wide">Add Money</h2>
+     <div id="am-step-1" class="step-transition">
+    
+    <!-- নতুন ডিজাইনের কার্ড -->
+    <div class="px-4 pt-4">
+        <div class="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 mb-6">
+            
+            <!-- হেডার (আইকন এবং টেক্সট) -->
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-14 h-14 bg-[#3b82f6] rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                    <i class="fas fa-wallet text-white text-2xl"></i>
                 </div>
-
-                <div class="px-4">
-                    <div class="bg-white rounded-lg p-8 shadow-sm border border-gray-200 mb-6 text-center">
-                        <label class="block text-gray-500 text-sm font-bold mb-4 uppercase tracking-wider">
-                            Enter Amount to Deposit
-                        </label>
-                        
-                        <div class="relative mb-6 max-w-[200px] mx-auto">
-                            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-2xl font-bold text-gray-400">৳</span>
-                            <input type="number" id="new-amount-input" value="100" 
-                                   class="w-full border-b-2 border-gray-300 py-2 pl-8 pr-2 text-center text-3xl font-bold text-gray-800 focus:outline-none focus:border-red-500 transition-colors bg-transparent" 
-                                   placeholder="100">
-                        </div>
-
-                        <button onclick="goToMethodStep()" 
-                                class="w-full bg-sky-600 text-white font-bold py-3.5 rounded shadow-lg hover:bg-sky-700 active:scale-95 transition-all text-sm uppercase tracking-wide">
-                            PROCEED TO PAYMENT
-                        </button>
-                    </div>
-
-                    <div class="mt-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <i class="fab fa-youtube text-red-600"></i>
-                            <h3 class="font-bold text-gray-700 text-sm">Tutorial: How to Add Money</h3>
-                        </div>
-                        <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 p-1">
-                            <div class="relative w-full aspect-video">
-                                <iframe id="new-tutorial-video" 
-                                        class="w-full h-full rounded"
-                                        src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
-                                        title="How to Add Money"
-                                        frameborder="0" 
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                        allowfullscreen>
-                                </iframe>
-                            </div>
-                        </div>
-                    </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Enter Amount</h2>
+                    <p class="text-sm text-gray-500 mt-1">Type the amount you want to add.</p>
                 </div>
             </div>
+
+            <!-- ইনপুট ফিল্ড -->
+            <div class="mb-6">
+                <label class="block text-gray-500 text-xs font-bold mb-2 uppercase tracking-wider">Amount</label>
+                <div class="flex items-center border-2 border-gray-200 rounded-2xl p-4 focus-within:border-[#3b82f6] transition-colors bg-gray-50">
+                    <span class="text-2xl font-bold text-gray-800 mr-3">৳</span>
+                    <!-- আইডি 'new-amount-input' আগের মতোই রাখা হয়েছে যাতে জাভাস্ক্রিপ্ট কাজ করে -->
+                    <input type="number" id="new-amount-input" value="100" 
+                           class="w-full bg-transparent outline-none text-xl font-bold text-gray-800 placeholder-gray-400" 
+                           placeholder="Enter amount">
+                </div>
+            </div>
+
+            <!-- ইনফো টেক্সট -->
+            <div class="flex items-center gap-2 mb-8">
+                <i class="fas fa-check-circle text-green-500 text-lg"></i>
+                <p class="text-xs text-gray-500">Amount will be added to your <b>TUSHAR BD</b> wallet</p>
+            </div>
+
+            <!-- বাটন (ক্লিক করলে goToMethodStep ফাংশনটা কল হবে) -->
+            <button onclick="goToMethodStep()" 
+                    class="w-full bg-gradient-to-r from-[#60a5fa] to-[#3b82f6] hover:from-[#3b82f6] hover:to-[#2563eb] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2 text-lg">
+                <i class="fas fa-wallet"></i> Add Money Securely <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <!-- টিউটোরিয়াল ভিডিও (এটা আগের মতোই থাকবে) -->
+        <div class="mt-4 mb-8">
+            <div class="flex items-center gap-2 mb-2">
+                <i class="fab fa-youtube text-red-600"></i>
+                <h3 class="font-bold text-gray-700 text-sm">Tutorial: How to Add Money</h3>
+            </div>
+            <div class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-200 p-1">
+                <div class="relative w-full aspect-video">
+                    <iframe id="new-tutorial-video" 
+                            class="w-full h-full rounded"
+                            src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                            title="How to Add Money"
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
             <div id="am-step-2" class="hidden step-transition h-screen flex flex-col bg-[#f0f4f7]">
                 <div class="bg-white p-3 flex items-center justify-between shadow-sm sticky top-0 z-10">
@@ -713,150 +844,252 @@
             </div>
         </section>
 
-        <section id="account-sec" class="hidden animate-fade-in pb-24 bg-[#f6f8fa] min-h-screen">
-            <div class="flex flex-col items-center pt-8 pb-4">
-                <div class="relative mb-2">
-                    <div class="w-24 h-24 rounded-full bg-gradient-to-b from-[#4DD0E1] to-[#0288D1] p-1 shadow-md">
-                        <div class="w-full h-full rounded-full bg-white p-[2px]">
-                            <div id="profile-img-container" class="w-full h-full rounded-full bg-[#00e676] overflow-hidden flex items-center justify-center">
-                                <span id="profile-initial" class="text-4xl font-normal text-black hidden"></span>
-                                <img id="acc-profile-img" src="" class="w-full h-full object-cover hidden">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <h2 class="text-sm font-bold text-[#1976d2] mb-1">Hi, <span id="acc-profile-name">User</span></h2>
-                
-                <div class="flex items-center gap-1 text-black font-bold text-[11px]">
-                    <span>Available Balance : <span id="acc-profile-balance">0</span> Tk</span>
-                    <i class="fas fa-redo-alt text-[10px] cursor-pointer text-gray-800 hover:rotate-180 transition-transform"></i>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 px-4 mb-6">
-                <div class="bg-white py-3 px-2 rounded-lg border border-[#2196F3] text-center shadow-sm">
-                    <h3 class="text-[#2196F3] font-bold text-base mb-1" id="acc-support-pin">...</h3>
-                    <p class="text-black font-bold text-[11px]">Support Pin</p>
-                </div>
-                
-                <div class="bg-white py-3 px-2 rounded-lg border border-[#2196F3] text-center shadow-sm">
-                    <h3 class="text-[#2196F3] font-bold text-base mb-1"><span id="acc-weekly-spent">0</span> ৳</h3>
-                    <p class="text-black font-bold text-[11px]">Weekly Spent</p>
-                </div>
-                
-                <div class="bg-white py-3 px-2 rounded-lg border border-[#2196F3] text-center shadow-sm">
-                    <h3 class="text-[#2196F3] font-bold text-base mb-1" id="acc-total-spent">0</h3>
-                    <p class="text-black font-bold text-[11px]">Total Spent</p>
-                </div>
-                
-                <div class="bg-white py-3 px-2 rounded-lg border border-[#2196F3] text-center shadow-sm">
-                    <h3 class="text-[#2196F3] font-bold text-base mb-1" id="acc-total-orders">0</h3>
-                    <p class="text-black font-bold text-[11px]">Total Order</p>
-                </div>
-            </div>
-
-            <div class="px-4 mb-4">
-                <div class="bg-white shadow-sm">
-                    <div class="px-4 py-3 flex items-center gap-2">
-                        <i class="fas fa-folder-open text-black text-sm"></i>
-                        <h3 class="font-bold text-sm text-black">Account Information</h3>
-                    </div>
-                    <div class="border-t border-gray-100 p-4 space-y-4">
-                        <div class="bg-white rounded-lg border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] py-4 text-center">
-                            <div class="flex items-center justify-center gap-2 mb-1 text-gray-500">
-                                <i class="fas fa-redo-alt text-xs"></i>
-                                <span class="text-sm font-medium">৳<span id="acc-balance-card">0.00</span></span>
-                            </div>
-                            <p class="font-bold text-sm text-black">Available Balance</p>
-                        </div>
-
-                        <div class="bg-white rounded-lg border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] py-4 text-center">
-                            <div class="flex justify-center mb-2">
-                                <div class="relative text-[#007bff]">
-                                    <i class="fas fa-certificate text-4xl"></i>
-                                    <i class="fas fa-check text-white absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-sm"></i>
-                                </div>
-                            </div>
-                            <p class="font-bold text-sm text-black">Account Verified!</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-4 mb-6">
-                <div class="bg-white shadow-sm">
-                    <div class="px-4 py-3 flex items-center gap-2">
-                        <i class="fas fa-info-circle text-black text-sm"></i>
-                        <h3 class="font-bold text-sm text-black">User Information</h3>
-                    </div>
-                    <div class="border-t border-gray-100 p-4">
-                        <p class="text-[11px] font-bold text-black mb-2">email : <span id="acc-email" class="font-bold text-black">user@email.com</span></p>
-                        <p class="text-[11px] font-bold text-black">Phone : <span id="acc-phone" class="font-bold text-black">Not Available</span></p>
-                    </div>
-                </div>
-                
-                <div class="mt-4">
-                     <button onclick="handleLogout()" class="w-full p-3 bg-white shadow-sm flex items-center justify-center gap-2 hover:bg-red-50 transition duration-300">
-                        <i class="fas fa-sign-out-alt text-red-500"></i>
-                        <span class="font-bold text-sm text-red-500">Log Out</span>
-                     </button>
-                </div>
-            </div>
-        </section>
-        </main>
+<!-- নতুন প্রিমিয়াম Account Section -->
+<section id="account-sec" class="hidden animate-fade-in pb-28 bg-[#f4f7fb] min-h-screen">
     
-    <div id="fab-container" class="fixed bottom-20 right-4 z-50">
-        <div class="flex items-center gap-2">
-            <div id="fab-help-text" class="bg-red-500 text-white text-xs font-semibold px-2 py-1.5 rounded-lg shadow-md transition-opacity duration-300">
-                সাহায্য লাগবে ?
-            </div>
-            
-            <div class="relative flex flex-col items-center">
-                <div id="fab-options" class="absolute bottom-14 space-y-1.5 transition-all duration-300 ease-out transform translate-y-4 opacity-0 pointer-events-none">
-                     <a id="link-whatsapp" href="#" target="_blank" class="flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-lg hover:bg-gray-100 no-underline">
-                        <i class="fab fa-whatsapp text-xl text-[#25D366]"></i>
-                    </a>
-                     <a id="link-telegram" href="#" target="_blank" class="flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-lg hover:bg-gray-100 no-underline">
-                        <i class="fab fa-telegram-plane text-xl text-[#0088cc]"></i>
-                    </a>
+    <!-- ১. প্রোফাইল এবং ব্যালেন্স কার্ড -->
+    <div class="px-4 pt-6">
+        <div class="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 relative overflow-hidden border border-gray-100">
+            <div class="flex flex-col items-center">
+                <!-- প্রোফাইল ছবি -->
+                <div class="relative">
+                    <div class="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center overflow-hidden">
+                        <span id="profile-initial" class="text-4xl font-bold text-white hidden">U</span>
+                        <img id="acc-profile-img" src="" class="w-full h-full object-cover hidden">
+                    </div>
+                    <!-- সবুজ অনলাইন ডট -->
+                    <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
-                <button id="fab-toggler" onclick="toggleFabMenu()" class="relative w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white text-xl shadow-xl transition-all duration-300 ease-in-out hover:bg-red-600 focus:outline-none">
-                    <i id="fab-icon-open" class="fas fa-phone-alt transition-all duration-300 transform"></i>
-                    <i id="fab-icon-close" class="fas fa-times absolute transition-all duration-300 transform scale-0 opacity-0 -rotate-180"></i>
+
+                <!-- নাম এবং ভেরিফাইড ব্যাজ -->
+                <div class="flex items-center gap-2 mt-4">
+                    <h2 class="text-xl font-bold text-gray-800" id="acc-profile-name">User</h2>
+                    <span class="bg-green-100 text-green-600 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <i class="fas fa-check-circle"></i> Verified
+                    </span>
+                </div>
+
+                <!-- সাপোর্ট পিন -->
+                <div class="flex items-center gap-3 mt-2 text-xs font-semibold text-gray-500">
+                    <span class="flex items-center gap-1"><i class="fas fa-shield-alt text-blue-400"></i> Support PIN: <span id="acc-support-pin" class="text-gray-800">...</span></span>
+                </div>
+            </div>
+
+            <!-- ব্যালেন্স বক্স -->
+            <div class="mt-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-4 flex justify-between items-center border border-blue-100">
+                <div>
+                    <p class="text-xs font-bold text-gray-500 mb-1">Available Balance</p>
+                    <h3 class="text-2xl font-extrabold text-[#2563eb]"><span id="acc-profile-balance">0</span> <span class="text-lg">Tk</span></h3>
+                </div>
+                <button class="w-10 h-10 bg-white rounded-full shadow-sm flex items-center justify-center text-gray-500 hover:text-blue-500 transition">
+                    <i class="fas fa-sync-alt"></i>
                 </button>
+            </div>
+            <!-- জাভাস্ক্রিপ্ট এরর এড়াতে হিডেন স্প্যান -->
+            <span id="acc-balance-card" class="hidden">0.00</span>
+        </div>
+    </div>
+
+    <!-- ২. স্ট্যাটাস গ্রিড (অর্ডার, স্পেন্ড ইত্যাদি) -->
+    <div class="grid grid-cols-2 gap-3 px-4 mt-4">
+        <div class="bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-lg"><i class="fas fa-shopping-bag"></i></div>
+            <div>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Orders</p>
+                <h3 class="text-base font-bold text-gray-800" id="acc-total-orders">0</h3>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-lg"><i class="fas fa-wallet"></i></div>
+            <div>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Total Spent</p>
+                <h3 class="text-base font-bold text-gray-800" id="acc-total-spent">0</h3>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-green-50 text-green-500 flex items-center justify-center text-lg"><i class="fas fa-calendar-alt"></i></div>
+            <div>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Weekly Spent</p>
+                <h3 class="text-base font-bold text-gray-800"><span id="acc-weekly-spent">0</span> <span class="text-xs">Tk</span></h3>
+            </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center text-lg"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Account</p>
+                <h3 class="text-sm font-bold text-green-500">Verified</h3>
             </div>
         </div>
     </div>
 
-    <nav class="fixed bottom-0 w-full bg-white/95 backdrop-blur-sm border-t border-gray-100/50 py-3 px-6 shadow-[0_-5px_20px_rgba(0,0,0,0.03)] z-40 max-w-md mx-auto left-0 right-0 rounded-t-[20px]">
-        <div class="flex justify-between items-center">
-            <button onclick="showSec('home')" class="nav-item flex flex-col items-center gap-1.5 text-gray-700 transition-all duration-300 hover:text-sky-500 active-tab group" id="nav-home">
-                <img src="https://img.icons8.com/?size=100&id=OXVih02dFZ53&format=png&color=000000" class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" alt="Home">
-                <span class="text-[10px] font-semibold tracking-wide">Home</span>
-            </button>
+    <!-- ৩. ইউজার ইনফরমেশন (প্রিমিয়াম ডিজাইন) -->
+    <div class="px-4 mt-6">
+        <h3 class="text-sm font-bold text-blue-600 mb-3 ml-1 tracking-wide uppercase">User Information</h3>
+        <div class="bg-white rounded-[24px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
             
-            <button onclick="showSec('tutorial')" class="nav-item flex flex-col items-center gap-1.5 text-gray-700 transition-all duration-300 hover:text-sky-500 group" id="nav-tutorial">
-                <img src="https://img.icons8.com/?size=100&id=15979&format=png&color=000000" class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" alt="Tutorial">
-                <span class="text-[10px] font-semibold tracking-wide">Tutorial</span>
-            </button>
-            
-            <button onclick="showSec('addmoney')" class="nav-item flex flex-col items-center gap-1.5 text-gray-700 transition-all duration-300 hover:text-sky-500 group" id="nav-addmoney">
-                <img src="https://img.icons8.com/?size=100&id=95782&format=png&color=000000" class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" alt="Add Money">
-                <span class="text-[10px] font-semibold tracking-wide">Add Money</span>
-            </button>
-            
-            <button onclick="showSec('history')" class="nav-item flex flex-col items-center gap-1.5 text-gray-700 transition-all duration-300 hover:text-sky-500 group" id="nav-history">
-                <img src="https://img.icons8.com/?size=100&id=41117&format=png&color=000000" class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" alt="History">
-                <span class="text-[10px] font-semibold tracking-wide">History</span>
-            </button>
-            
-            <button onclick="showSec('account')" class="nav-item flex flex-col items-center gap-1.5 text-gray-700 transition-all duration-300 hover:text-sky-500 group" id="nav-account">
-                <img src="https://img.icons8.com/?size=100&id=7820&format=png&color=000000" class="w-6 h-6 group-hover:scale-110 transition-transform duration-300" alt="Account">
-                <span class="text-[10px] font-semibold tracking-wide">Account</span>
-            </button>
+            <!-- নাম -->
+            <div class="flex items-center gap-4 p-4 border-b border-gray-50">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Name</span>
+                    <span class="text-sm font-bold text-gray-800" id="acc-full-name">User</span>
+                </div>
+            </div>
+
+            <!-- ফোন -->
+            <div class="flex items-center gap-4 p-4 border-b border-gray-50">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Phone</span>
+                    <span class="text-sm font-bold text-gray-800" id="acc-phone">Not Available</span>
+                </div>
+            </div>
+
+            <!-- ইমেইল -->
+            <div class="flex items-center gap-4 p-4 border-b border-gray-50">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Email</span>
+                    <span class="text-sm font-bold text-gray-800" id="acc-email">user@email.com</span>
+                </div>
+            </div>
+
+            <!-- ইউজার আইডি -->
+            <div class="flex items-center gap-4 p-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[11px] text-gray-400 font-bold uppercase tracking-wider">User ID</span>
+                    <span class="text-sm font-bold text-gray-800" id="acc-user-id">...</span>
+                </div>
+            </div>
         </div>
-    </nav>
+    </div>
+
+    <!-- ৪. লগআউট বাটন (প্রিমিয়াম বক্স) -->
+    <div class="px-4 mt-6 mb-8">
+        <button onclick="handleLogout()" class="w-full bg-white border border-red-100 p-4 rounded-2xl shadow-[0_4px_20px_rgb(239,68,68,0.1)] flex items-center justify-center gap-3 hover:bg-red-50 transition-colors group">
+            <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <i class="fas fa-sign-out-alt text-red-500"></i>
+            </div>
+            <span class="font-bold text-sm text-red-500 tracking-wide">Log Out</span>
+        </button>
+    </div>
+<!-- নতুন প্রিমিয়াম Leaderboard Section -->
+<div class="px-4 mt-6 mb-8">
+    <div class="bg-gradient-to-br from-[#fffdf5] to-[#fdf1d8] rounded-[24px] p-5 shadow-[0_8px_30px_rgba(234,179,8,0.15)] border border-yellow-200 relative overflow-hidden">
+        
+        <!-- হেডার (জাভাস্ক্রিপ্ট থেকে ডাইনামিকভাবে বসবে, তবে ফলব্যাক হিসেবে এখানেও রাখা হলো) -->
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-[10px] font-bold text-yellow-600 tracking-widest uppercase mb-1">Leaderboard</p>
+                <h3 class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gray-800 to-gray-600">Top Spenders</h3>
+            </div>
+            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600 shadow-inner">
+                <i class="fas fa-trophy text-lg"></i>
+            </div>
+        </div>
+
+        <!-- লিডারবোর্ড লিস্ট কন্টেইনার -->
+        <div id="leaderboard-list" class="space-y-2 relative z-10">
+            <!-- জাভাস্ক্রিপ্ট এখানে ডেটা বসাবে -->
+            <div class="text-center py-6"><i class="fas fa-spinner fa-spin text-yellow-500"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- নতুন Rank Journey সেকশন -->
+<div class="px-4 mt-6 mb-8">
+    <div class="bg-white rounded-[24px] p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+        <p class="text-[10px] font-bold text-blue-500 tracking-widest uppercase mb-1">RANK JOURNEY</p>
+        <h3 class="text-xl font-extrabold text-gray-800 mb-6">Your Path</h3>
+
+        <div id="rank-journey-list" class="space-y-4 relative">
+            <!-- জাভাস্ক্রিপ্ট এখানে ডেটা বসাবে -->
+        </div>
+    </div>
+</div>
+</div>
+</section>
+        </main>
+    
+<div id="fab-container" class="fixed bottom-20 right-4 z-50">
+    <div class="flex flex-col items-center relative">
+        
+        <!-- ভেতরের অপশনগুলো (হোয়াটসঅ্যাপ এবং টেলিগ্রাম) -->
+        <div id="fab-options" class="absolute bottom-16 flex flex-col gap-3 transition-all duration-300 ease-in-out transform translate-y-4 opacity-0 pointer-events-none">
+             <a id="link-whatsapp" href="#" target="_blank" class="flex items-center justify-center w-12 h-12 bg-white rounded-full shadow-lg hover:scale-110 transition-transform border border-gray-100 no-underline">
+                <i class="fab fa-whatsapp text-2xl text-[#25D366]"></i>
+             </a>
+             <a id="link-telegram" href="#" target="_blank" class="flex items-center justify-center w-12 h-12 bg-white rounded-full shadow-lg hover:scale-110 transition-transform border border-gray-100 no-underline">
+                <i class="fab fa-telegram-plane text-2xl text-[#0088cc]"></i>
+             </a>
+        </div>
+        
+        <!-- মূল লাল বাটন (এনিমেশন সহ) -->
+   <!-- মূল নীল বাটন (এনিমেশন সহ) -->
+<button id="fab-toggler" onclick="toggleFabMenu()" class="relative w-14 h-14 bg-gradient-to-tr from-[#3b82f6] to-[#2563eb] rounded-full flex items-center justify-center text-white text-[22px] shadow-[0_4px_15px_rgba(59,130,246,0.6)] transition-all duration-300 hover:scale-105 focus:outline-none border-4 border-white z-10">
+    
+    <!-- পালস এনিমেশন (বাটনের পেছনের নীল ঢেউ) -->
+    <span class="absolute inset-0 rounded-full bg-blue-500 opacity-60 animate-ping -z-10" style="animation-duration: 2s;"></span>
+    
+    <i id="fab-icon-open" class="fas fa-headset transition-all duration-300 transform text-white"></i>
+    <i id="fab-icon-close" class="fas fa-times absolute transition-all duration-300 transform scale-0 opacity-0 -rotate-180 text-white"></i>
+</button>
+    </div>
+</div>
+
+<!-- নতুন প্রিমিয়াম নেভিগেশন বার (সঠিক লেআউট ও এনিমেশনসহ) -->
+<nav class="fixed bottom-0 w-full bg-white shadow-[0_-5px_20px_rgba(0,0,0,0.05)] z-50 max-w-md mx-auto left-0 right-0 h-[75px] border-t border-gray-100 rounded-t-[20px]">
+    <div class="flex justify-between items-center h-full px-2 relative">
+        
+        <!-- ১. Home -->
+        <button onclick="showSec('home')" class="nav-item flex flex-col items-center justify-center flex-1 text-gray-700 hover:text-sky-500 transition-all duration-300 active-tab group" id="nav-home">
+            <img src="https://img.icons8.com/?size=100&id=OXVih02dFZ53&format=png&color=000000" class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform duration-300" alt="Home">
+            <span class="text-[10px] font-semibold tracking-wide">Home</span>
+        </button>
+        
+        <!-- ২. Tutorial -->
+        <button onclick="showSec('tutorial')" class="nav-item flex flex-col items-center justify-center flex-1 text-gray-700 hover:text-sky-500 transition-all duration-300 group" id="nav-tutorial">
+            <img src="https://img.icons8.com/?size=100&id=15979&format=png&color=000000" class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform duration-300" alt="Tutorial">
+            <span class="text-[10px] font-semibold tracking-wide">Tutorial</span>
+        </button>
+        
+        <!-- ৩. Add Money (মাঝখানের প্রিমিয়াম বাটন) -->
+        <div class="relative flex-1 h-full flex flex-col justify-end items-center pb-2">
+            <!-- বাটনটি এখন একদম মাঝখানে থাকবে (left-1/2 -translate-x-1/2) -->
+            <button onclick="showSec('addmoney')" class="absolute -top-6 left-1/2 -translate-x-1/2 w-[60px] h-[60px] bg-gradient-to-tr from-[#3b82f6] to-[#2563eb] rounded-full flex items-center justify-center text-white active:scale-95 transition-transform border-4 border-white z-50 shadow-lg shadow-blue-500/50">
+                <!-- বাবল এনিমেশন -->
+                <span class="absolute inset-0 rounded-full bg-blue-500 opacity-75 animate-ping" style="animation-duration: 1.5s;"></span>
+                <!-- প্লাস আইকন -->
+                <i class="fas fa-plus text-3xl relative z-10"></i>
+            </button>
+            <span class="text-[10px] font-semibold text-gray-700 tracking-wide mt-2">Add Money</span>
+        </div>
+        
+        <!-- ৪. History -->
+        <button onclick="showSec('history')" class="nav-item flex flex-col items-center justify-center flex-1 text-gray-700 hover:text-sky-500 transition-all duration-300 group" id="nav-history">
+            <img src="https://img.icons8.com/?size=100&id=41117&format=png&color=000000" class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform duration-300" alt="History">
+            <span class="text-[10px] font-semibold tracking-wide">History</span>
+        </button>
+        
+        <!-- ৫. Account -->
+        <button onclick="showSec('account')" class="nav-item flex flex-col items-center justify-center flex-1 text-gray-700 hover:text-sky-500 transition-all duration-300 group" id="nav-account">
+            <img src="https://img.icons8.com/?size=100&id=7820&format=png&color=000000" class="w-6 h-6 mb-1 group-hover:scale-110 transition-transform duration-300" alt="Account">
+            <span class="text-[10px] font-semibold tracking-wide">Account</span>
+        </button>
+        
+    </div>
+</nav>
+    </div>
+</nav>
 </div>
 
 <script>
@@ -1097,6 +1330,8 @@
                 
                 // Generate Support Pin from UID (Real Info)
                 if(accPinEl) accPinEl.innerText = uid.substring(0, 6).toUpperCase();
+if(document.getElementById('acc-full-name')) document.getElementById('acc-full-name').innerText = userName;
+if(document.getElementById('acc-user-id')) document.getElementById('acc-user-id').innerText = uid.substring(0, 8).toUpperCase();
             }
         });
     }
@@ -1173,11 +1408,7 @@
 
                 document.getElementById('home-whatsapp').href = waLink;
                 document.getElementById('home-telegram').href = tgLink;
-                
-                const homeAppBtn = document.getElementById('home-app-dl');
-                homeAppBtn.href = appLink;
-                homeAppBtn.onclick = (e) => { if(appLink === "#") { e.preventDefault(); Swal.fire('Notice', 'App coming soon!', 'info'); } };
-
+        
                 document.getElementById('link-whatsapp').href = waLink;
                 document.getElementById('link-telegram').href = tgLink;
 
@@ -1708,7 +1939,9 @@ async function loadGamesAndCategories() {
         if(secId === 'history') {
             loadHistory();
         }
-        
+        if(secId === 'account') {
+    loadLeaderboard();
+}
         window.scrollTo({ top: 0, behavior: 'instant' });
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
@@ -1741,52 +1974,107 @@ async function loadGamesAndCategories() {
                 list.innerHTML = "";
                 
                 orders.forEach(d => {
-                    let statusColor = "bg-yellow-100 text-yellow-700 border-yellow-500";
-                    let icon = "fa-clock";
+    let statusColor = "bg-green-100 text-green-700";
+    let statusText = d.status || 'completed';
+    let icon = "fa-check-circle";
 
-                    const status = d.status ? d.status.toLowerCase() : 'pending';
-                    if (status === 'success' || status === 'complete' || status === 'completed') {
-                        statusColor = "bg-green-100 text-green-700 border-green-500";
-                        icon = "fa-check-circle";
-                    } else if (status === 'cancel' || status === 'rejected') {
-                        statusColor = "bg-red-100 text-red-700 border-red-500";
-                        icon = "fa-times-circle";
-                    }
+    const status = d.status ? d.status.toLowerCase() : 'pending';
+    if (status === 'success' || status === 'complete' || status === 'completed') {
+        statusColor = "bg-green-100 text-green-700";
+        statusText = "Completed";
+    } else if (status === 'cancel' || status === 'rejected') {
+        statusColor = "bg-red-100 text-red-700";
+        statusText = "Cancelled";
+        icon = "fa-times-circle";
+    } else {
+        statusColor = "bg-yellow-100 text-yellow-700";
+        statusText = "Pending";
+        icon = "fa-clock";
+    }
 
-                    let dateStr = "N/A";
-                    if (d.date && d.date.toDate) {
-                        dateStr = d.date.toDate().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true });
-                    }
+    let dateStr = "N/A";
+    if (d.date && d.date.toDate) {
+        dateStr = d.date.toDate().toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
 
-                    let detailsInfo = d.redeemCode ? `
-                        <div class="mt-2 bg-green-50 border border-green-200 rounded p-2 text-center">
-                            <p class="text-[10px] text-green-600 font-bold uppercase">Your Voucher Code</p>
-                            <p class="text-sm font-mono font-bold text-gray-800 select-all tracking-wider break-all">${d.redeemCode}</p>
-                        </div>` : `
-                        <div class="mt-1 inline-block bg-gray-50 border border-gray-200 rounded px-2 py-0.5">
-                            <p class="text-[10px] text-gray-500 font-mono">ID: <span class="text-gray-700 font-bold select-all">${d.playerId}</span></p>
-                        </div>`;
+    // ভাউচার কোড থাকলে সেটার সুন্দর বক্স
+    let voucherHTML = '';
+    if (d.redeemCode) {
+        voucherHTML = `
+            <div class="mt-4 p-4 bg-pink-50/50 border border-pink-100 rounded-xl relative">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-sm font-bold text-gray-700">Your Code</span>
+                    <button onclick="navigator.clipboard.writeText('${d.redeemCode}'); alert('কোড কপি হয়েছে!');" class="text-xs text-pink-600 font-bold border border-pink-200 px-3 py-1.5 rounded-lg bg-white hover:bg-pink-50 transition">
+                        <i class="far fa-copy mr-1"></i> Copy Code
+                    </button>
+                </div>
+                <p class="text-[13px] font-mono font-bold text-gray-800 break-all bg-white p-3 rounded-lg border border-gray-100">${d.redeemCode}</p>
+            </div>
+        `;
+    }
 
-                    list.innerHTML += `
-                        <div class="bg-white border border-gray-200 rounded-lg mb-3">
-                            <div class="p-3">
-                                <div class="flex justify-between items-start mb-2">
-                                    <div>
-                                        <h4 class="font-bold text-gray-800 text-sm">${d.gameName}</h4>
-                                        <p class="text-xs text-gray-500">${dateStr}</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-lg font-bold text-sky-600">৳${d.price}</p>
-                                        <span class="text-xs font-medium ${statusColor.includes('green') ? 'text-green-600' : statusColor.includes('red') ? 'text-red-600' : 'text-yellow-600'}">${d.status}</span>
-                                    </div>
-                                </div>
-                                <div class="border-t border-gray-100 pt-2 mt-2">
-                                    <p class="text-xs font-medium text-gray-700 mb-1">${d.productName}</p>
-                                    ${detailsInfo}
-   </div>
-                            </div>
-                        </div>`;
-                });
+    // প্লেয়ার আইডি থাকলে সেটা দেখাবে
+    let playerIdHTML = '';
+    if (d.playerId && d.playerId !== 'N/A' && d.playerId !== 'Voucher Request') {
+        playerIdHTML = `
+            <div class="flex justify-between items-center text-sm mb-2 mt-4 pt-4 border-t border-gray-100">
+                <span class="text-gray-500"><i class="far fa-user mr-2"></i>Player ID</span>
+                <span class="font-bold text-gray-800">${d.playerId}</span>
+            </div>
+        `;
+    }
+
+    // মূল কার্ড ডিজাইন
+    list.innerHTML += `
+        <div class="bg-white rounded-2xl shadow-[0_4px_15px_rgba(59,130,246,0.12)] border border-blue-200 p-4 mb-4">
+            <!-- হেডার -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-500 flex items-center justify-center">
+                        <i class="fas fa-box-open text-sm"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-[16px]">Order #${d.orderId || 'N/A'}</h4>
+                </div>
+                <span class="${statusColor} text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <i class="fas ${icon}"></i> ${statusText}
+                </span>
+            </div>
+
+            <!-- তারিখ -->
+            <div class="flex justify-between items-center text-xs text-gray-500 mb-4 pb-4 border-b border-gray-100">
+                <div class="flex items-center gap-2">
+                    <div class="text-blue-500 text-lg"><i class="far fa-calendar-alt"></i></div>
+                    <div>
+                        <p class="font-bold text-gray-700">Order Date</p>
+                        <p>${dateStr}</p>
+                    </div>
+                </div>
+                <div class="w-px h-8 bg-gray-200"></div>
+                <div class="flex items-center gap-2">
+                    <div class="text-blue-500 text-lg"><i class="fas fa-sync-alt"></i></div>
+                    <div>
+                        <p class="font-bold text-gray-700">Updated</p>
+                        <p>${dateStr}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- প্রোডাক্ট -->
+            <div class="flex justify-between items-center text-sm mb-3">
+                <span class="text-gray-500"><i class="fas fa-cube mr-2"></i>Package</span>
+                <span class="font-bold text-gray-800">${d.productName || d.gameName || 'Top Up'}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+                <span class="text-gray-500"><i class="fas fa-wallet mr-2"></i>Total Price</span>
+                <span class="font-bold text-gray-800 text-[15px]">৳${d.price}</span>
+            </div>
+
+            ${playerIdHTML}
+            ${voucherHTML}
+
+        </div>
+    `;
+});
             })
             .catch(error => {
                 console.error("Error loading order history: ", error);
@@ -1794,47 +2082,107 @@ async function loadGamesAndCategories() {
             });
     }
 
-    function loadRecentOrdersGlobal() {
-        const container = document.getElementById('latest-orders-list');
-        db.collection('orders').orderBy('date', 'desc').limit(5)
-          .onSnapshot((snapshot) => {
-              if (snapshot.empty) {
-                  container.innerHTML = '<div class="text-center text-gray-700 text-xs py-2">No recent orders</div>'; return;
+    // সময় হিসাব করার ফাংশন (Dynamic Time)
+function getTimeAgo(dateParam) {
+    if (!dateParam) return 'Just now';
+    const date = dateParam.toDate ? dateParam.toDate() : new Date(dateParam);
+    const now = new Date();
+    const seconds = Math.floor((now - date) / 1000);
+
+    if (seconds < 60) return 'Just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
+    const months = Math.floor(days / 30);
+    return `${months} month${months > 1 ? 's' : ''} ago`;
+}
+
+function loadRecentOrdersGlobal() {
+    const container = document.getElementById('latest-orders-list');
+    if (!container) return;
+
+    db.collection('orders').orderBy('date', 'desc').limit(5)
+      .onSnapshot((snapshot) => {
+          if (snapshot.empty) {
+              container.innerHTML = '<div class="text-center text-gray-500 text-sm py-4">No recent orders</div>'; 
+              return;
+          }
+          
+          container.innerHTML = ""; 
+          
+          snapshot.forEach(doc => {
+              const data = doc.data();
+              
+              // ১. নাম বের করা
+              let displayName = "Customer";
+              if(data.userName) { 
+                  displayName = data.userName.includes('@') ? data.userName.split('@')[0] : data.userName; 
               }
-              container.innerHTML = ""; 
-              snapshot.forEach(doc => {
-                  const data = doc.data();
-                  let displayName = "Customer";
-                  if(data.userName) { displayName = data.userName.includes('@') ? data.userName.split('@')[0] : data.userName; }
-                  const firstChar = displayName.charAt(0).toUpperCase();
-                  let statusText = (data.status || 'pending').toLowerCase();
-                  let statusBadgeClass = 'bg-red-500 text-white';
-                  if (['success', 'complete', 'completed'].includes(statusText)) {
-                      statusBadgeClass = 'bg-[#198754] text-white';
-                      statusText = 'completed';
-                  } else if (['pending', 'processing'].includes(statusText)) {
-                      statusBadgeClass = 'bg-[#ffc107] text-gray-800';
-                      statusText = 'processing';
-                  }
-                  container.innerHTML += `<div class="bg-white p-3 rounded-xl shadow-[0_2px_10px_rgba(0,0,0,0.03)] border border-gray-100 flex items-center justify-between"><div class="flex items-center gap-3 overflow-hidden"><div class="w-11 h-11 min-w-[44px] bg-[#0d6efd] rounded-full flex items-center justify-center text-white text-lg font-sans font-medium shadow-sm">${firstChar}</div><div class="flex flex-col truncate"><span class="text-gray-600 font-bold text-sm truncate">${displayName}</span><span class="text-gray-500 text-[11px] font-medium truncate">${data.productName} - ${data.price} ৳</span></div></div><div class="${statusBadgeClass} px-3 py-1 rounded-full text-[10px] font-bold capitalize shadow-sm whitespace-nowrap ml-2">${statusText}</div></div>`;
-              });
-          }, (error) => {
-               console.error("Error loading recent orders: ", error);
-               container.innerHTML = `<div class="text-center text-red-500 py-4 text-xs font-mono">Could not load recent orders.</div>`;
+              const firstChar = displayName.charAt(0).toUpperCase();
+              
+              // ২. প্রোফাইল পিকচার (যদি থাকে) অথবা প্রথম অক্ষর
+              let avatarHTML = '';
+              if (data.photoURL) {
+                  avatarHTML = `<img src="${data.photoURL}" class="w-11 h-11 rounded-full object-cover shadow-sm border border-gray-200">`;
+              } else {
+                  avatarHTML = `<div class="w-11 h-11 bg-gradient-to-tr from-blue-500 to-blue-700 text-white rounded-full flex items-center justify-center font-bold text-lg shadow-md border border-white">${firstChar}</div>`;
+              }
+
+              // ৩. টাইম বের করা
+              const timeAgo = getTimeAgo(data.date);
+
+              // ৪. স্ট্যাটাস (Done/Pending)
+              let statusText = (data.status || 'pending').toLowerCase();
+              let statusHTML = '';
+              
+              if (['success', 'complete', 'completed'].includes(statusText)) {
+                  statusHTML = `<span class="bg-green-100 text-green-700 text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1"><i class="fas fa-check-circle"></i> Done</span>`;
+              } else if (['pending', 'processing'].includes(statusText)) {
+                  statusHTML = `<span class="bg-yellow-100 text-yellow-700 text-[10px] font-bold px-2.5 py-1 rounded-md flex items-center gap-1"><i class="fas fa-clock"></i> Pending</span>`;
+              } else {
+                  statusHTML = `<span class="bg-gray-100 text-gray-600 text-[10px] font-bold px-2.5 py-1 rounded-md">${statusText}</span>`;
+              }
+
+              // ৫. প্রোডাক্টের নাম ও দাম
+              const productName = data.productName || data.gameName || 'Top Up';
+              const productPrice = data.price ? ` - ৳${data.price}` : '';
+
+              // ৬. প্রিমিয়াম ডিজাইন (একদম মডার্ন অ্যাপের মতো)
+              container.innerHTML += `
+                  <div class="flex items-center justify-between p-3 bg-white border border-gray-100 rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 animate-fade-in">
+                      <div class="flex items-center gap-3 overflow-hidden">
+                          <!-- প্রোফাইল পিকচার -->
+                          <div class="flex-shrink-0">
+                              ${avatarHTML}
+                          </div>
+                          <!-- নাম ও প্রোডাক্ট -->
+                          <div class="flex flex-col truncate">
+                              <span class="text-gray-800 font-bold text-[14px] truncate">${displayName}</span>
+                              <span class="text-gray-500 text-[11px] font-medium truncate">${productName}${productPrice}</span>
+                          </div>
+                      </div>
+                      
+                      <!-- স্ট্যাটাস ও টাইম -->
+                      <div class="flex flex-col items-end justify-center gap-1 flex-shrink-0 ml-2">
+                          <span class="text-[10px] text-gray-400 font-medium whitespace-nowrap">${timeAgo}</span>
+                          ${statusHTML}
+                      </div>
+                  </div>
+              `;
           });
-    }
+      }, (error) => {
+           console.error("Error loading recent orders: ", error);
+           container.innerHTML = `<div class="text-center text-red-500 py-4 text-xs font-mono">Could not load recent orders.</div>`;
+      });
+}
 
     function toggleFabMenu() {
-        const fabContainer = document.getElementById('fab-container');
-        const helpText = document.getElementById('fab-help-text');
-        fabContainer.classList.toggle('is-open');
-
-        if (fabContainer.classList.contains('is-open')) {
-            helpText.classList.add('opacity-0');
-        } else {
-            helpText.classList.remove('opacity-0');
-        }
-    }
+    const fabContainer = document.getElementById('fab-container');
+    fabContainer.classList.toggle('is-open');
+}
     
     function loadBanners() {
         db.collection("banners").onSnapshot((snapshot) => {
@@ -2075,6 +2423,217 @@ const num = data[fieldKey] || "Not Available";
             }
         });
     }
+// --- LEADERBOARD & RANK FUNCTIONS ---
+function getTier(points) {
+    if (points >= 100000) return { name: "Grand Master", icon: "fa-crown", color: "text-purple-600", bg: "bg-purple-100", border: "border-purple-300" };
+    if (points >= 50001) return { name: "Master", icon: "fa-shield-alt", color: "text-red-600", bg: "bg-red-100", border: "border-red-300" };
+    if (points >= 25001) return { name: "Heroic", icon: "fa-fire", color: "text-orange-600", bg: "bg-orange-100", border: "border-orange-300" };
+    if (points >= 10001) return { name: "Diamond", icon: "fa-gem", color: "text-blue-500", bg: "bg-blue-100", border: "border-blue-300" };
+    if (points >= 5001) return { name: "Platinum", icon: "fa-star", color: "text-cyan-600", bg: "bg-cyan-100", border: "border-cyan-300" };
+    if (points >= 1001) return { name: "Gold", icon: "fa-medal", color: "text-yellow-600", bg: "bg-yellow-100", border: "border-yellow-300" };
+    if (points >= 101) return { name: "Silver", icon: "fa-medal", color: "text-gray-500", bg: "bg-gray-100", border: "border-gray-300" };
+    return { name: "Bronze", icon: "fa-medal", color: "text-orange-700", bg: "bg-orange-50", border: "border-orange-200" };
+}
+
+function loadLeaderboard() {
+    const list = document.getElementById('leaderboard-list');
+    if (!list) return;
+
+    // হেডার ডিজাইন (লোডিং স্টেট)
+    list.innerHTML = `<div class="text-center py-6"><i class="fas fa-spinner fa-spin text-yellow-500"></i></div>`;
+
+    // ইউজারদের ডেটা আনা (Total Spent বা Balance দিয়ে)
+    db.collection('users').limit(10).get()
+    .then(snapshot => {
+        list.innerHTML = ''; // লোডিং মুছে ফেলা হলো
+        
+        // নতুন হেডার বসানো
+        list.innerHTML = `
+            <div class="flex items-center justify-between mb-4 mt-2">
+                <div>
+                    <p class="text-[10px] font-bold text-yellow-600 tracking-widest uppercase mb-1">Leaderboard</p>
+                    <h3 class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gray-800 to-gray-600">Top Spend Leaderboard</h3>
+                    <p class="text-[10px] text-gray-500 mt-1">Top 10 players ranked by lifetime spend.</p>
+                </div>
+            </div>
+        `;
+
+        if(snapshot.empty) {
+            list.innerHTML += `<div class="text-center py-4 text-gray-500 text-sm">No users found.</div>`;
+            return;
+        }
+
+        let usersArray = [];
+        snapshot.forEach(doc => {
+            usersArray.push({ id: doc.id, ...doc.data() });
+        });
+        
+        // Total Spent বা Balance দিয়ে সর্ট করা হচ্ছে
+        usersArray.sort((a, b) => {
+            const spentA = a.totalSpent || a.balance || 0;
+            const spentB = b.totalSpent || b.balance || 0;
+            return spentB - spentA;
+        });
+
+        // ১. টপ ১ (Top 1) কার্ড
+        if (usersArray.length > 0) {
+            const top1 = usersArray[0];
+            const name1 = top1.name || "User";
+            const photo1 = top1.photoURL || `https://ui-avatars.com/api/?name=${name1}&background=random`;
+            const points1 = top1.totalSpent || top1.balance || 0;
+            const tier1 = getTier(points1);
+
+            list.innerHTML += `
+                <div class="relative bg-gradient-to-b from-[#fffcf5] to-[#fdf1d8] border-[2px] border-yellow-300 rounded-[20px] p-6 mb-4 shadow-[0_5px_20px_rgba(234,179,8,0.2)] flex flex-col items-center mt-2">
+                    <div class="absolute -top-4 left-4 text-4xl drop-shadow-md">👑</div>
+                    <div class="w-20 h-20 rounded-full border-4 border-white shadow-lg overflow-hidden mb-2 bg-white">
+                        <img src="${photo1}" class="w-full h-full object-cover">
+                    </div>
+                    <h4 class="font-extrabold text-gray-800 text-[16px] mb-1">${name1}</h4>
+                    <p class="text-[11px] font-bold ${tier1.color} flex items-center gap-1 mb-2">
+                        <i class="fas ${tier1.icon}"></i> ${tier1.name}
+                    </p>
+                    <div class="bg-white rounded-full px-4 py-1.5 border border-yellow-200 shadow-sm flex items-center gap-1.5">
+                        <i class="fas fa-star text-orange-400 text-xs"></i>
+                        <span class="text-sm font-bold text-gray-800">${points1.toLocaleString()} Pts</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ২. টপ ২ এবং ৩
+        if (usersArray.length > 1) {
+            const top2 = usersArray[1];
+            const name2 = top2.name || "User";
+            const photo2 = top2.photoURL || `https://ui-avatars.com/api/?name=${name2}&background=random`;
+            const points2 = top2.totalSpent || top2.balance || 0;
+            const tier2 = getTier(points2);
+
+            list.innerHTML += `
+                <div class="relative bg-white border border-gray-200 rounded-xl p-3 mb-2 flex items-center gap-3 shadow-sm">
+                    <div class="absolute -top-3 -left-2 text-3xl drop-shadow-sm">🥈</div>
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-300 overflow-hidden shrink-0">
+                        <img src="${photo2}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                        <span class="text-[13px] font-bold text-gray-800 line-clamp-1">${name2}</span>
+                        <span class="text-[10px] font-bold ${tier2.color} flex items-center gap-1 mt-0.5"><i class="fas ${tier2.icon}"></i> ${tier2.name}</span>
+                    </div>
+                    <div class="bg-yellow-50 px-2.5 py-1 rounded-full border border-yellow-200 flex items-center gap-1 shrink-0">
+                        <i class="fas fa-star text-[10px] text-orange-400"></i><span class="text-xs font-bold text-gray-800">${points2.toLocaleString()} Pts</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (usersArray.length > 2) {
+            const top3 = usersArray[2];
+            const name3 = top3.name || "User";
+            const photo3 = top3.photoURL || `https://ui-avatars.com/api/?name=${name3}&background=random`;
+            const points3 = top3.totalSpent || top3.balance || 0;
+            const tier3 = getTier(points3);
+
+            list.innerHTML += `
+                <div class="relative bg-white border border-gray-200 rounded-xl p-3 mb-4 flex items-center gap-3 shadow-sm">
+                    <div class="absolute -top-3 -left-2 text-3xl drop-shadow-sm">🥉</div>
+                    <div class="w-10 h-10 rounded-full border-2 border-orange-300 overflow-hidden shrink-0">
+                        <img src="${photo3}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                        <span class="text-[13px] font-bold text-gray-800 line-clamp-1">${name3}</span>
+                        <span class="text-[10px] font-bold ${tier3.color} flex items-center gap-1 mt-0.5"><i class="fas ${tier3.icon}"></i> ${tier3.name}</span>
+                    </div>
+                    <div class="bg-yellow-50 px-2.5 py-1 rounded-full border border-yellow-200 flex items-center gap-1 shrink-0">
+                        <i class="fas fa-star text-[10px] text-orange-400"></i><span class="text-xs font-bold text-gray-800">${points3.toLocaleString()} Pts</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ৩. বাকি ইউজার (৪ থেকে ১০)
+        if (usersArray.length > 3) {
+            for (let i = 3; i < usersArray.length; i++) {
+                const user = usersArray[i];
+                const points = user.totalSpent || user.balance || 0;
+                const name = user.name || "User";
+                const photo = user.photoURL || `https://ui-avatars.com/api/?name=${name}&background=random`;
+                const tier = getTier(points);
+
+                list.innerHTML += `
+                    <div class="flex items-center gap-3 p-2.5 bg-white rounded-xl mb-2 border border-gray-100 shadow-sm">
+                        <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold text-sm border border-gray-200 shrink-0">${i + 1}</div>
+                        <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-gray-200">
+                            <img src="${photo}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <span class="text-[13px] font-bold text-gray-800 line-clamp-1">${name}</span>
+                            <span class="text-[10px] font-bold ${tier.color} flex items-center gap-1 mt-0.5"><i class="fas ${tier.icon}"></i> ${tier.name}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-200 shrink-0">
+                            <i class="fas fa-star text-[10px] text-orange-400"></i><span class="text-xs font-bold text-gray-700">${points.toLocaleString()} Pts</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ৪. Rank Journey ডিজাইন (ছবি লোড না হলে আইকন দেখাবে)
+        const journeyList = document.getElementById('rank-journey-list');
+        if (journeyList) {
+            const currentUserDoc = usersArray.find(u => u.id === currentUser.uid);
+            const myPoints = currentUserDoc ? (currentUserDoc.totalSpent || currentUserDoc.balance || 0) : 0;
+            
+            // এখানে আমরা img এবং icon দুটোই রেখেছি। ছবি না আসলে onerror এর মাধ্যমে আইকন দেখাবে।
+            const tiers = [
+                { name: "Bronze", min: 0, max: 100, icon: "fa-medal", color: "text-orange-700", bg: "bg-orange-50" },
+                { name: "Silver", min: 101, max: 1000, icon: "fa-medal", color: "text-gray-500", bg: "bg-gray-100" },
+                { name: "Gold", min: 1001, max: 5000, icon: "fa-medal", color: "text-yellow-600", bg: "bg-yellow-100" },
+                { name: "Platinum", min: 5001, max: 10000, icon: "fa-star", color: "text-cyan-600", bg: "bg-cyan-100" },
+                { name: "Diamond", min: 10001, max: 25000, icon: "fa-gem", color: "text-blue-500", bg: "bg-blue-100" },
+                { name: "Heroic", min: 25001, max: 50000, icon: "fa-fire", color: "text-orange-600", bg: "bg-orange-100" },
+                { name: "Master", min: 50001, max: 100000, icon: "fa-shield-alt", color: "text-red-600", bg: "bg-red-100" },
+                { name: "Grand Master", min: 100001, max: "∞", icon: "fa-crown", color: "text-purple-600", bg: "bg-purple-100" }
+            ];
+
+            journeyList.innerHTML = '';
+            tiers.forEach((tier, index) => {
+                let isUnlocked = myPoints >= tier.min;
+                let isCurrent = myPoints >= tier.min && myPoints <= (typeof tier.max === 'number' ? tier.max : Infinity);
+                
+                let statusHTML = isUnlocked ? 
+                    `<span class="bg-green-50 text-green-600 border border-green-200 px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"><i class="fas fa-check"></i> Unlocked</span>` : 
+                    `<span class="bg-gray-50 text-gray-400 border border-gray-200 px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"><i class="fas fa-lock"></i> Locked</span>`;
+
+                if (isCurrent) {
+                     statusHTML = `<span class="bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-1"><i class="fas fa-check"></i> Current</span>`;
+                }
+
+                let lineHTML = index < tiers.length - 1 ? `<div class="absolute left-[23px] top-[40px] bottom-[-20px] w-0.5 ${isUnlocked ? 'bg-blue-500' : 'bg-gray-200'} z-0"></div>` : '';
+
+                journeyList.innerHTML += `
+                    <div class="flex items-center justify-between relative z-10 mb-6">
+                        ${lineHTML}
+                        <div class="flex items-center gap-4">
+                            <!-- আইকন ডিজাইন -->
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl border-2 ${isCurrent ? 'border-blue-500 bg-blue-50 shadow-[0_0_10px_rgba(59,130,246,0.3)]' : (isUnlocked ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50 opacity-50')}">
+                                <i class="fas ${tier.icon} ${tier.color} ${isCurrent ? 'text-blue-500' : ''}"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold ${isCurrent ? 'text-blue-600' : 'text-gray-800'}">${tier.name}</h4>
+                                <p class="text-[11px] text-gray-500 font-medium mt-0.5">${tier.min.toLocaleString()} - ${typeof tier.max === 'number' ? tier.max.toLocaleString() : tier.max} Tk</p>
+                            </div>
+                        </div>
+                        ${statusHTML}
+                    </div>
+                `;
+            });
+        }
+
+    }).catch(err => {
+        console.error("Leaderboard error:", err);
+        list.innerHTML = `<div class="text-center py-4 text-red-500 text-xs px-2 font-bold bg-red-50 rounded-lg">Error: ${err.message}</div>`;
+    });
+}
 
 </script>
 <script>
@@ -2115,5 +2674,62 @@ async function uidCheck() {
     }, 4000);
 }
 </script>
+<!-- Welcome Popup Start -->
+<div id="welcomePopup" class="fixed inset-0 bg-black/70 z-[9999] flex items-center justify-center p-4 transition-opacity duration-300">
+    
+    <!-- Popup Box (অ্যানিমেশনের জন্য) -->
+    <div id="popupBox" class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden relative transform scale-95 opacity-0 transition-all duration-300">
+        
+        <!-- ১. উপরের ছবি -->
+        <div class="w-full bg-gray-100 relative">
+            <!-- ছবিটির উপরে একটি হালকা বর্ডার দেওয়া হয়েছে যাতে সুন্দর দেখায় -->
+            <img src="https://i.ibb.co/cc5NTGgP/29509.png" alt="Welcome Banner" class="w-full h-auto object-cover border-b-2 border-blue-500">
+        </div>
+
+        <!-- ২. মাঝখানের লেখা -->
+        <div class="p-5 text-center bg-gray-50/50">
+            <!-- whitespace-pre-line ব্যবহার করা হয়েছে যাতে আপনি যেভাবে লাইন ব্রেক করেছেন সেভাবেই দেখায় -->
+            <p class="text-[14px] text-gray-800 leading-relaxed font-medium whitespace-pre-line">
+আসসালামু আলাইকুম 
+আমাদের এখান থেকে বিশ্বস্তভাবে টপা আপ করতে পারবে। যারা UNIPIN ভাউচার কিনলে অর্ডার হিস্টোরি গিয়ে উপরে রিডিম ভাউচার লেখায় ক্লিক করলে ওয়েবসাইটে নিয়ে যাবে সেখান থেকে রিডিম করতে পারবেন 🔥😎🔥
+            </p>
+        </div>
+
+        <!-- ৩. নিচের ক্লোজ বাটন -->
+        <div class="p-4 pt-2">
+            <button onclick="closeWelcomePopup()" class="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold py-3 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 text-lg">
+                <i class="fas fa-times"></i> CLOSE
+            </button>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+    // ১. পেজ লোড হওয়ার পর সুন্দরভাবে পপ-আপটা শো করবে
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(() => {
+            const box = document.getElementById('popupBox');
+            box.classList.remove('scale-95', 'opacity-0');
+            box.classList.add('scale-100', 'opacity-100');
+        }, 100); // ১০০ মিলিসেকেন্ড পর অ্যানিমেশন শুরু হবে
+    });
+
+    // ২. CLOSE বাটনে ক্লিক করলে পপ-আপটা বন্ধ হয়ে যাবে
+    function closeWelcomePopup() {
+        const popup = document.getElementById('welcomePopup');
+        const box = document.getElementById('popupBox');
+        
+        // বন্ধ হওয়ার অ্যানিমেশন
+        box.classList.remove('scale-100', 'opacity-100');
+        box.classList.add('scale-95', 'opacity-0');
+        
+        // ৩০০ মিলিসেকেন্ড (অ্যানিমেশন শেষ) পর পুরোটা ডিলিট হয়ে যাবে
+        setTimeout(() => {
+            popup.style.display = 'none';
+        }, 300);
+    }
+</script>
+<!-- Welcome Popup End -->
 </body>
 </html>
