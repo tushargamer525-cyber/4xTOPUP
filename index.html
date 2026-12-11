@@ -1679,97 +1679,109 @@ if(document.getElementById('acc-user-id')) document.getElementById('acc-user-id'
         loadRecentOrdersGlobal(); 
     }
 async function loadGamesAndCategories() {
-        const listContainer = document.getElementById('services-list');
-        listContainer.innerHTML = `<div class="text-center py-10"><i class="fas fa-spinner fa-spin text-sky-500"></i> Loading Games...</div>`;
-        gamesData = {};
+    const listContainer = document.getElementById('services-list');
+    listContainer.innerHTML = `<div class="text-center py-10"><i class="fas fa-spinner fa-spin text-sky-500"></i> Loading Games...</div>`;
+    gamesData = {};
 
-        try {
-            const [categoriesSnap, servicesSnap] = await Promise.all([
-                db.collection("categories").orderBy("slot").get(),
-                db.collection("services").get()
-            ]);
+    try {
+        const [categoriesSnap, servicesSnap] = await Promise.all([
+            db.collection("categories").orderBy("slot", "asc").get(),
+            db.collection("services").get()
+        ]);
 
-            if (servicesSnap.empty) {
-                listContainer.innerHTML = `<div class="col-span-3 text-center text-gray-700">No Games Found</div>`;
-                return;
+        if (servicesSnap.empty) {
+            listContainer.innerHTML = `<div class="col-span-3 text-center text-gray-700">No Games Found</div>`;
+            return;
+        }
+
+        let allServices = [];
+        servicesSnap.forEach(doc => {
+            allServices.push({ id: doc.id, ...doc.data() });
+        });
+
+        // ✅ এখানে গেমগুলো সুন্দরভাবে সাজানো হচ্ছে
+        allServices.sort((a, b) => {
+            let timeA = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds : new Date(a.createdAt).getTime()) : 0;
+            let timeB = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds : new Date(b.createdAt).getTime()) : 0;
+            if (timeA !== timeB) return timeA - timeB; 
+            return (a.name || "").localeCompare(b.name || "");
+        });
+
+        const categoriesMap = new Map();
+        categoriesSnap.forEach(doc => {
+            categoriesMap.set(doc.id, { id: doc.id, ...doc.data(), games: [] });
+        });
+        
+        let uncategorizedGames = [];
+
+        allServices.forEach(game => {
+            gamesData[game.id] = game;
+            
+            if (game.categoryId && categoriesMap.has(game.categoryId)) {
+                categoriesMap.get(game.categoryId).games.push(game);
+            } else {
+                uncategorizedGames.push(game);
             }
+        });
 
-            const categoriesMap = new Map();
-            categoriesSnap.forEach(doc => {
-                categoriesMap.set(doc.id, { id: doc.id, ...doc.data(), games: [] });
-            });
-            
-            let uncategorizedGames = [];
+        listContainer.innerHTML = "";
 
-            servicesSnap.forEach(doc => {
-                const game = { id: doc.id, ...doc.data() };
-                gamesData[doc.id] = game;
-                
-                if (game.categoryId && categoriesMap.has(game.categoryId)) {
-                    categoriesMap.get(game.categoryId).games.push(game);
-                } else {
-                    uncategorizedGames.push(game);
-                }
-            });
-
-            listContainer.innerHTML = "";
-
-            categoriesMap.forEach((category) => {
-                if (category.games.length > 0) {
-                    let gamesHTML = '';
-                    category.games.forEach(item => {
-                        gamesHTML += `
-                         <div onclick="openTopUpPage('${item.id}', '${item.name}', '${item.image}')" 
-                              class="bg-white rounded-lg shadow-[0_2px_0px_0px_rgba(3,169,244,0.5)] overflow-hidden cursor-pointer transform hover:-translate-y-1 transition-all duration-300 border border-gray-100 group">
-                            <div class="w-full aspect-square bg-gray-50 overflow-hidden relative">
-                                <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://placehold.co/200'">
-                            </div>
-                            <div class="p-2 text-center bg-white border-t border-gray-50">
-                                <p class="text-xs font-bold text-gray-700 line-clamp-2 leading-tight lang-auto">${item.name}</p>
-                            </div>
-                        </div>`;
-                    });
-
-                    listContainer.innerHTML += `
-                    <div>
-                        <h3 class="font-bold text-gray-700 text-xl mb-3 text-center lang-auto" style="letter-spacing: 0.5px">${category.name}</h3>
-                        <div class="vip-home-slot" data-cat="${category.id}"></div>
-                        <div class="grid grid-cols-3 gap-6 px-4">
-                            ${gamesHTML}
-                        </div>
-                    </div>`;
-                }
-            });
-            
-             if(uncategorizedGames.length > 0) {
+        categoriesMap.forEach((category) => {
+            if (category.games.length > 0) {
                 let gamesHTML = '';
-                uncategorizedGames.forEach(item => {
+                category.games.forEach(item => {
                     gamesHTML += `
                      <div onclick="openTopUpPage('${item.id}', '${item.name}', '${item.image}')" 
                           class="bg-white rounded-lg shadow-[0_2px_0px_0px_rgba(3,169,244,0.5)] overflow-hidden cursor-pointer transform hover:-translate-y-1 transition-all duration-300 border border-gray-100 group">
                         <div class="w-full aspect-square bg-gray-50 overflow-hidden relative">
                             <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://placehold.co/200'">
                         </div>
-                        <div class="p-1 text-center bg-white border-t border-gray-50">
-                            <p class="text-[8px] font-bold text-gray-700 truncate">${item.name}</p>
+                        <div class="p-2 text-center bg-white border-t border-gray-50">
+                            <p class="text-xs font-bold text-gray-700 line-clamp-2 leading-tight lang-auto">${item.name}</p>
                         </div>
                     </div>`;
                 });
+
                 listContainer.innerHTML += `
                 <div>
-                    <h3 class="font-bold text-gray-500 text-lg border-l-4 border-gray-400 pl-2 mb-3">Others</h3>
+                    <h3 class="font-bold text-gray-700 text-xl mb-3 text-center lang-auto" style="letter-spacing: 0.5px">${category.name}</h3>
+                    <div class="vip-home-slot" data-cat="${category.id}"></div>
                     <div class="grid grid-cols-3 gap-6 px-4">
                         ${gamesHTML}
                     </div>
                 </div>`;
             }
-                  if (typeof renderVipHomeSlots === "function") renderVipHomeSlots();
-
-        } catch (error) {
-            console.error("Failed to load games and categories:", error);
-            listContainer.innerHTML = `<div class="text-center text-red-500">Failed to load games. Please try again later.</div>`;
+        });
+        
+         if(uncategorizedGames.length > 0) {
+            let gamesHTML = '';
+            uncategorizedGames.forEach(item => {
+                gamesHTML += `
+                 <div onclick="openTopUpPage('${item.id}', '${item.name}', '${item.image}')" 
+                      class="bg-white rounded-lg shadow-[0_2px_0px_0px_rgba(3,169,244,0.5)] overflow-hidden cursor-pointer transform hover:-translate-y-1 transition-all duration-300 border border-gray-100 group">
+                    <div class="w-full aspect-square bg-gray-50 overflow-hidden relative">
+                        <img src="${item.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.src='https://placehold.co/200'">
+                    </div>
+                    <div class="p-1 text-center bg-white border-t border-gray-50">
+                        <p class="text-[8px] font-bold text-gray-700 truncate">${item.name}</p>
+                    </div>
+                </div>`;
+            });
+            listContainer.innerHTML += `
+            <div>
+                <h3 class="font-bold text-gray-500 text-lg border-l-4 border-gray-400 pl-2 mb-3">Others</h3>
+                <div class="grid grid-cols-3 gap-6 px-4">
+                    ${gamesHTML}
+                </div>
+            </div>`;
         }
+        if (typeof renderVipHomeSlots === "function") renderVipHomeSlots();
+
+    } catch (error) {
+        console.error("Failed to load games and categories:", error);
+        listContainer.innerHTML = `<div class="text-center text-red-500">Failed to load games. Please try again later.</div>`;
     }
+}
 
     function loadTutorials() {
         db.collection("tutorials").onSnapshot((snapshot) => {
@@ -1885,7 +1897,7 @@ async function loadGamesAndCategories() {
     } catch (e) { console.error(e); }
 
     // এখানে orderBy বাদ দেওয়া হয়েছে যাতে কোনো এরর না আসে
-    db.collection('services').doc(gameId).collection('products').get()
+    db.collection('services').doc(gameId).collection('products').orderBy("price", "asc").get()
         .then((snapshot) => {
             if (currentTopupGameId !== gameId) return;
             loader.classList.add('hidden');
@@ -2143,40 +2155,68 @@ card.innerHTML = `
                 });
             });
 
-            const payload = {
-                api: apiKey,
-                playerid: playerId,
-                code: uniPinCode,
-                orderid: orderRef.id, 
-                url: callbackUrl
-            };
+                    // ২. ওয়েটিং মেসেজ দেখানো
+        Swal.fire({
+            icon: 'info',
+            title: 'Processing Order',
+            text: 'Your top-up is being processed automatically. Please wait...',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading() }
+        });
 
-            fetch(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }).catch(err => console.error("Auto TopUp API Error:", err)); 
+        const payload = {
+            api: apiKey,
+            playerid: playerId,
+            code: uniPinCode,
+            orderid: orderRef.id, 
+            url: callbackUrl
+        };
 
-            Swal.fire({
-                icon: 'info',
-                title: 'Processing Order',
-                text: 'Your top-up is being processed automatically. Please wait.',
-                timer: 7000,
-                timerProgressBar: true,
-                didOpen: () => { Swal.showLoading() }
+        // ৩. API কল করা এবং রেসপন্স ওয়েট করা (সবচেয়ে বড় পরিবর্তন এখানে)
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json(); // API থেকে আসা মেসেজটি রিড করা
+
+        // ৪. API রেসপন্স অনুযায়ী কাজ করা
+        if (result.status === 'success' || result.status === 'partial') {
+            // যদি সফল হয়
+            await orderRef.update({ status: 'success' });
+            Swal.fire('Success!', 'Your Top-Up has been completed successfully.', 'success');
+            showSec('home');
+        } else {
+            // যদি ব্যর্থ হয় (যেমন ভুল কোড বা স্টক আউট)
+            await orderRef.update({ status: 'failed', errorMessage: result.message || 'API Error' });
+            
+            // গ্রাহকের ব্যালেন্স ফেরত দেওয়া (Refund)
+            await db.runTransaction(async (t) => {
+                const userDoc = await t.get(userRef);
+                t.update(userRef, { balance: userDoc.data().balance + selectedProduct.price });
             });
 
-            setTimeout(() => {
-                orderRef.update({ status: 'success' }).then(() => {
-                    Swal.fire('Success!', 'Your Top-Up has been completed successfully.', 'success');
-                    showSec('home');
-                });
-            }, 7000);
-
-        } catch (e) {
-            Swal.fire('Transaction Failed', e.message, 'error');
+            Swal.fire({
+                icon: 'error',
+                title: 'Top-Up Failed',
+                text: (result.message || 'Something went wrong!') + ' Your balance has been refunded.',
+            });
         }
+
+    } catch (e) {
+        console.error("Auto TopUp Error:", e);
+        
+        // কোনো নেটওয়ার্ক বা সিস্টেম এরর হলে টাকা ফেরত দেওয়া
+        await orderRef.update({ status: 'failed', errorMessage: e.message });
+        await db.runTransaction(async (t) => {
+            const userDoc = await t.get(userRef);
+            t.update(userRef, { balance: userDoc.data().balance + selectedProduct.price });
+        });
+        
+        Swal.fire('Error', 'Transaction Failed! Balance Refunded.', 'error');
     }
+}
 
     function uidCheck() {
         const uid = document.getElementById("game-player-id").value;
