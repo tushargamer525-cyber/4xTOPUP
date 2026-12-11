@@ -6,7 +6,7 @@
     <title>4X TOPUP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Bree+Serif&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Bree+Serif&family=Noto+Serif+Bengali:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -205,6 +205,7 @@
 .animate-light-pulse {
     animation: lightPulse 2s infinite ease-in-out;
 }
+
     </style>
 </head>
 <body class="select-none bg-slate-50">
@@ -557,6 +558,7 @@
                     <p class="text-xs text-gray-700 font-medium" id="topup-sub-title">Game / Topup</p>
                 </div>
             </div>
+            <div id="vip-topup-banner"></div>
 
             <div class="bg-white p-3 rounded-xl shadow-sm mb-4 border border-gray-100 mx-2">
                 <div class="flex items-center gap-2 mb-3">
@@ -1140,6 +1142,252 @@
     let selectedGameName = "";
     let selectedGameType = 'uid';
     let gamesData = {};
+let vipOffers = [];
+let vipSpent = 0;
+let vipUserFlags = {};
+let vipUnsubOrders = null, vipUnsubUser = null, vipOffersLoaded = false;
+let vipPersisted = {};
+let currentTopupGameId = null;
+let topupProducts = [];
+let vipProductMap = {};
+
+const VIP_DEFAULTS = {
+    badge: 'বিশেষ অফার',
+    lockedTitle: 'এই প্রোডাক্টটি শুধু বিশেষ ইউজারদের জন্য আনলক হবে',
+    lockedDesc: 'আপনার একাউন্ট থেকে মোট {target} বা তার বেশি টপআপ করলেই এই অফারটি আপনার জন্য **স্থায়ীভাবে আনলক** হয়ে যাবে।',
+    remainingText: 'আরও {remaining} টাকার টপআপ করলেই **ভিআইপি এক্সেস** আনলক হবে!',
+    unlockedHeader: '🌟 অভিনন্দন! আপনি এখন ভিআইপি এক্সেস পেয়েছেন 🌟',
+    unlockedTitle: '🎉 অভিনন্দন! আপনার ভিআইপি এক্সেস আনলক হয়েছে 🎉',
+    unlockedDesc: 'এখন আপনি নিচের প্যাকেজগুলো কিনতে পারবেন এবং বিশেষ অফার উপভোগ করতে পারবেন!',
+    lockedBadge: 'VIP Only'
+};
+
+function vipBannerHTML(o) {
+    const st = vipState(o);
+    // ব্যাজ ডিজাইন
+    const badge = `<div class="absolute -top-3 right-4 bg-gradient-to-r from-pink-500 to-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg z-10 flex items-center gap-1 border border-white/20"><i class="fas fa-crown"></i> ${vipEsc(vipText(o, 'badge'))}</div>`;
+
+    // ১. আনলকড অবস্থা (যখন টার্গেট পূরণ হয়ে যায়)
+    if (st.unlocked) {
+        return `
+        <div class="relative bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-green-200 overflow-hidden mb-5 mx-2 animate-fade-in">
+            ${badge}
+            <div class="bg-gradient-to-r from-green-500 to-teal-500 p-4 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                <h3 class="text-white font-bold text-base flex justify-center items-center gap-2 relative z-10 drop-shadow-md">
+                    <i class="fas fa-star text-yellow-300 animate-pulse"></i> 
+                    ${vipEsc(vipText(o, 'unlockedHeader'))} 
+                    <i class="fas fa-star text-yellow-300 animate-pulse"></i>
+                </h3>
+            </div>
+            <div class="p-5">
+                <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-100 text-center shadow-inner relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 text-green-100 opacity-50"><i class="fas fa-trophy text-6xl"></i></div>
+                    <h4 class="text-green-800 font-extrabold text-lg mb-2 relative z-10">${vipEsc(vipText(o, 'unlockedTitle'))}</h4>
+                    <p class="text-green-600 text-sm font-medium relative z-10">${vipEsc(vipText(o, 'unlockedDesc'))}</p>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // ২. লকড অবস্থা (যখন টার্গেট পূরণ হয়নি)
+    return `
+    <div class="relative bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-blue-100 overflow-hidden mb-5 mx-2 animate-fade-in">
+        ${badge}
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 10px 10px;"></div>
+            <div class="flex items-center gap-3 relative z-10">
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm shadow-inner flex-shrink-0">
+                    <i class="fas fa-lock text-white text-lg animate-pulse"></i>
+                </div>
+                <h3 class="text-white font-bold text-sm leading-tight flex-1 drop-shadow-sm">${vipEsc(vipText(o, 'lockedTitle'))}</h3>
+            </div>
+        </div>
+        
+        <div class="p-5">
+            <p class="text-gray-600 text-sm mb-5 leading-relaxed">${vipFmt(vipText(o, 'lockedDesc'), st)}</p>
+            
+            <div class="flex gap-3 mb-5">
+                <div class="flex-1 bg-gray-50 rounded-xl p-3 border border-gray-100 text-center shadow-sm">
+                    <p class="text-[10px] text-gray-500 font-bold mb-1">আপনার মোট খরচ</p>
+                    <p class="text-green-600 font-extrabold text-lg">৳${st.spent}</p>
+                </div>
+                <div class="flex-1 bg-orange-50 rounded-xl p-3 border border-orange-100 text-center shadow-sm">
+                    <p class="text-[10px] text-gray-500 font-bold mb-1">আনলক টার্গেট</p>
+                    <p class="text-orange-500 font-extrabold text-lg">৳${st.target}</p>
+                </div>
+            </div>
+
+            <div class="mb-2 flex justify-between items-end">
+                <span class="text-xs font-bold text-gray-700">অগ্রগতি</span>
+                <span class="text-xs font-extrabold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">${st.pct}%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-5 overflow-hidden shadow-inner">
+                <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-1000 ease-out relative" style="width: ${st.pct}%">
+                    <div class="absolute inset-0 bg-white/30 animate-pulse"></div>
+                </div>
+            </div>
+
+            <div class="bg-orange-50 border border-orange-100 rounded-xl p-3 flex items-start gap-3 shadow-sm">
+                <i class="fas fa-circle-exclamation text-orange-500 mt-0.5 animate-bounce"></i>
+                <p class="text-xs text-orange-800 font-medium leading-relaxed">${vipFmt(vipText(o, 'remainingText'), st)}</p>
+            </div>
+        </div>
+    </div>`;
+}
+
+function vipVisible(o, st) { return o.enabled !== false && (!st.unlocked || o.showAfterUnlock !== false); }
+
+function renderVipHomeSlots() {
+    document.querySelectorAll('.vip-home-slot').forEach(slot => {
+        const cat = slot.getAttribute('data-cat');
+        let html = '';
+        vipOffers.forEach(o => {
+            if (o.placeHome === false || !vipAppliesToCategory(o, cat)) return;
+            if (!vipVisible(o, vipState(o))) return;
+            html += vipBannerHTML(o);
+        });
+        slot.innerHTML = html;
+    });
+}
+
+function renderVipTopupBanner() {
+    const mount = document.getElementById('vip-topup-banner');
+    if (!mount) return;
+    const g = gamesData[currentTopupGameId];
+    const cat = g ? g.categoryId : null;
+    let html = '';
+    vipOffers.forEach(o => {
+        if (o.placeTopup === false) return;
+        
+        // চেক করা হচ্ছে অফারটা এই গেমের জন্য নাকি ক্যাটাগরির জন্য
+        const matchesGame = (o.serviceIds && o.serviceIds.includes(currentTopupGameId));
+        const matchesCategory = cat && vipAppliesToCategory(o, cat);
+        
+        if (!matchesGame && !matchesCategory) return;
+        if (!vipVisible(o, vipState(o))) return;
+        html += vipBannerHTML(o);
+    });
+    mount.innerHTML = html;
+}
+
+function vipEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function vipText(o, key) { return (o[key] && String(o[key]).trim()) ? o[key] : VIP_DEFAULTS[key]; }
+function vipFmt(tpl, st) {
+    let out = vipEsc(tpl);
+    out = out.replace(/\*\*(.+?)\*\*/g, '<b class="vip-ul">$1</b>');
+    out = out.split('{target}').join('<span class="vip-chip">৳' + st.target + '</span>');
+    out = out.split('{remaining}').join('<span class="vip-rem">' + st.remaining + '</span>');
+    return out;
+}
+function vipState(o) {
+    const target = Math.max(1, parseInt(o.targetAmount) || 1);
+    const unlocked = !!vipUserFlags[o.id] || vipSpent >= target;
+    const pct = unlocked ? 100 : Math.min(99, Math.round((vipSpent / target) * 100));
+    return { target, unlocked, pct, remaining: Math.max(0, target - vipSpent), spent: vipSpent };
+}
+function vipAppliesToCategory(o, catId) {
+    if (!catId) return false;
+    return !!o.allCategories || (Array.isArray(o.categoryIds) && o.categoryIds.includes(catId));
+}
+function vipLockInfo(gameId, prodId) {
+    const g = gamesData[gameId];
+    const cat = g ? g.categoryId : null;
+    const p = vipProductMap[prodId] || {};
+    
+    for (const o of vipOffers) {
+        if (o.enabled === false) continue;
+        const mode = o.lockMode || 'off';
+        if (mode === 'off') continue;
+        
+        // ১. প্রোডাক্ট লেভেল লক
+        let hit = (p.vipOfferId === o.id); 
+        
+        // ২. গেম লেভেল লক (নির্দিষ্ট গেমের জন্য)
+        if (!hit && Array.isArray(o.serviceIds) && o.serviceIds.includes(gameId)) {
+            hit = true;
+        }
+        
+        // ৩. ক্যাটাগরি লেভেল লক (পুরো ক্যাটাগরির জন্য)
+        if (!hit && mode === 'all' && vipAppliesToCategory(o, cat)) {
+            hit = true;
+        }
+
+        if (!hit) continue;
+        
+        const st = vipState(o);
+        if (!st.unlocked) return { offer: o, state: st };
+    }
+    return null;
+}
+
+function vipShowLockedMsg(lock) {
+    Swal.fire({
+        icon: 'info',
+        title: vipEsc(vipText(lock.offer, 'lockedBadge')),
+        html: `<div style="font-family:'Hind Siliguri',sans-serif;line-height:1.7">${vipFmt(vipText(lock.offer, 'remainingText'), lock.state)}</div>`,
+        confirmButtonColor: '#2f7bff',
+        confirmButtonText: 'ঠিক আছে'
+    });
+}
+
+function refreshVipUI() {
+    renderVipHomeSlots();
+    const topup = document.getElementById('topup-sec');
+    if (topup && !topup.classList.contains('hidden') && currentTopupGameId) {
+        renderVipTopupBanner();
+        if (topupProducts.length) renderTopupProducts();
+    }
+}
+
+function vipPersistUnlocks() {
+    if (!currentUser) return;
+    vipOffers.forEach(o => {
+        const st = vipState(o);
+        if (st.unlocked && !vipUserFlags[o.id] && !vipPersisted[o.id]) {
+            vipPersisted[o.id] = true;
+            db.collection('users').doc(currentUser.uid).update({ ['vipUnlocked.' + o.id]: true }).catch(() => { vipPersisted[o.id] = false; });
+        }
+    });
+}
+
+function loadVipOffers() {
+    if (vipOffersLoaded) return;
+    vipOffersLoaded = true;
+    db.collection('vip_offers').onSnapshot(snap => {
+        vipOffers = [];
+        snap.forEach(d => vipOffers.push({ id: d.id, ...d.data() }));
+        vipOffers.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+        vipPersistUnlocks();
+        refreshVipUI();
+    }, err => console.warn('VIP offers load failed:', err));
+}
+
+function startVipUserWatch(uid) {
+    stopVipUserWatch();
+    vipUnsubOrders = db.collection('orders').where('userId', '==', uid).onSnapshot(snap => {
+        let total = 0;
+        snap.forEach(doc => {
+            const d = doc.data();
+            const status = d.status ? String(d.status).toLowerCase() : '';
+            if (status === 'success' || status === 'complete' || status === 'completed' || status === 'pending') total += parseInt(d.price || 0) || 0;
+        });
+        vipSpent = total;
+        vipPersistUnlocks();
+        refreshVipUI();
+    }, err => console.warn('VIP spent watch failed:', err));
+    vipUnsubUser = db.collection('users').doc(uid).onSnapshot(doc => {
+        vipUserFlags = (doc.exists && doc.data().vipUnlocked) ? doc.data().vipUnlocked : {};
+        refreshVipUI();
+    });
+}
+
+function stopVipUserWatch() {
+    if (vipUnsubOrders) { vipUnsubOrders(); vipUnsubOrders = null; }
+    if (vipUnsubUser) { vipUnsubUser(); vipUnsubUser = null; }
+    vipSpent = 0; vipUserFlags = {}; vipPersisted = {};
+    refreshVipUI();
+}
     // ✅ Auto Payment Flag
     let isAutoPayEnabled = false;
     // ✅ New State for Payment Selection
@@ -1273,8 +1521,10 @@
             
             loadUserData(user.uid);
             calculateUserStats(user.uid);
+            startVipUserWatch(user.uid);
         } else {
             currentUser = null;
+            stopVipUserWatch();
             document.getElementById('header-login-container').classList.remove('hidden');
             document.getElementById('header-balance-container').classList.add('hidden');
             
@@ -1287,6 +1537,7 @@
     
     // Always load content
     loadAppContent();
+    loadVipOffers();
 
     function loadUserData(uid) {
         db.collection('users').doc(uid).onSnapshot((doc) => {
@@ -1445,7 +1696,7 @@ async function loadGamesAndCategories() {
 
             const categoriesMap = new Map();
             categoriesSnap.forEach(doc => {
-                categoriesMap.set(doc.id, { ...doc.data(), games: [] });
+                categoriesMap.set(doc.id, { id: doc.id, ...doc.data(), games: [] });
             });
             
             let uncategorizedGames = [];
@@ -1482,6 +1733,7 @@ async function loadGamesAndCategories() {
                     listContainer.innerHTML += `
                     <div>
                         <h3 class="font-bold text-gray-700 text-xl mb-3 text-center lang-auto" style="letter-spacing: 0.5px">${category.name}</h3>
+                        <div class="vip-home-slot" data-cat="${category.id}"></div>
                         <div class="grid grid-cols-3 gap-6 px-4">
                             ${gamesHTML}
                         </div>
@@ -1511,6 +1763,7 @@ async function loadGamesAndCategories() {
                     </div>
                 </div>`;
             }
+                  if (typeof renderVipHomeSlots === "function") renderVipHomeSlots();
 
         } catch (error) {
             console.error("Failed to load games and categories:", error);
@@ -1571,91 +1824,127 @@ async function loadGamesAndCategories() {
 
     // --- 4. TOPUP SYSTEM ---
     function openTopUpPage(gameId, gameName, gameImg) {
-        // ALLOW GUESTS TO VIEW PAGE - Removed login check here
-        
-        selectedGameId = gameId;
-        selectedGameName = gameName;
-        selectedProduct = null;
-        selectedGameType = gamesData[gameId].type || 'uid'; 
-        
-        // Reset Logic
-        selectPaymentOption('wallet'); // Default to wallet
-        isDirectBuy = false;
+    selectedGameId = gameId;
+    selectedGameName = gameName;
+    selectedProduct = null;
+    selectedGameType = gamesData[gameId] ? gamesData[gameId].type : 'uid'; 
+    
+    selectPaymentOption('wallet'); 
+    isDirectBuy = false;
 
-        document.getElementById('total-price').innerText = "0";
-        document.getElementById('game-player-id').value = "";
-        document.getElementById('topup-game-title').innerText = gameName;
-        document.getElementById('topup-sub-title').innerText = gameName + " ";
-        document.getElementById('topup-game-img').src = gameImg;
+    document.getElementById('total-price').innerText = "0";
+    document.getElementById('game-player-id').value = "";
+    document.getElementById('topup-game-title').innerText = gameName;
+    document.getElementById('topup-sub-title').innerText = gameName + " ";
+    document.getElementById('topup-game-img').src = gameImg;
 
-        const playerSection = document.getElementById('player-id-section');
-        playerSection.classList.toggle('hidden', selectedGameType === 'code');
-        
-        if (selectedGameType === 'code') {
-            document.getElementById('topup-sub-title').innerText += "(Instant Voucher)";
-        } else if (selectedGameType === 'auto-topup') {
-            document.getElementById('topup-sub-title').innerText += "(Auto Delivery)";
-        } else {
-            document.getElementById('topup-sub-title').innerText += "(Player ID)";
-        }
+    const playerSection = document.getElementById('player-id-section');
+    if(playerSection) playerSection.classList.toggle('hidden', selectedGameType === 'code');
+    
+    if (selectedGameType === 'code') {
+        document.getElementById('topup-sub-title').innerText += "(Instant Voucher)";
+    } else if (selectedGameType === 'auto-topup') {
+        document.getElementById('topup-sub-title').innerText += "(Auto Delivery)";
+    } else {
+        document.getElementById('topup-sub-title').innerText += "(Player ID)";
+    }
 
-        const rulesBox = document.getElementById('game-rules-box');
-        const rulesText = document.getElementById('game-rules-text');
-        if(gamesData[gameId] && gamesData[gameId].rules) {
-            // Split rules by newline or period for bullet points if needed, or just set innerText
-            const rules = gamesData[gameId].rules.split('\n');
-            let rulesHtml = "";
-            rules.forEach(rule => {
-                if(rule.trim()) rulesHtml += `<p class="flex items-start gap-1"><i class="far fa-dot-circle mt-1 text-[8px] text-gray-400"></i> ${rule}</p>`;
-            });
-            rulesText.innerHTML = rulesHtml || gamesData[gameId].rules;
-            rulesBox.classList.remove('hidden');
-        } else {
-            rulesBox.classList.add('hidden');
-        }
-        
-        const uidCheckBtn = document.getElementById('uidCheckBtn');
+    const rulesBox = document.getElementById('game-rules-box');
+    const rulesText = document.getElementById('game-rules-text');
+    if(gamesData[gameId] && gamesData[gameId].rules) {
+        const rules = gamesData[gameId].rules.split('\n');
+        let rulesHtml = "";
+        rules.forEach(rule => {
+            if(rule.trim()) rulesHtml += `<p class="flex items-start gap-1"><i class="far fa-dot-circle mt-1 text-[8px] text-gray-400"></i> ${rule}</p>`;
+        });
+        rulesText.innerHTML = rulesHtml || gamesData[gameId].rules;
+        if(rulesBox) rulesBox.classList.remove('hidden');
+    } else {
+        if(rulesBox) rulesBox.classList.add('hidden');
+    }
+    
+    const uidCheckBtn = document.getElementById('uidCheckBtn');
+    if(uidCheckBtn) {
         uidCheckBtn.innerHTML = "Click to check player name";
         uidCheckBtn.classList.remove("bg-black");
         uidCheckBtn.classList.add("bg-gradient-to-r", "from-red-700", "to-orange-500");
+    }
 
-        showSec('topup');
-        
-        const grid = document.getElementById('products-grid');
-        const loader = document.getElementById('product-loader');
-        grid.innerHTML = "";
-        loader.classList.remove('hidden');
+    showSec('topup');
+    
+    const grid = document.getElementById('products-grid');
+    const loader = document.getElementById('product-loader');
+    grid.innerHTML = "";
+    loader.classList.remove('hidden');
+    currentTopupGameId = gameId;
+    topupProducts = [];
+    vipProductMap = {};
+    
+    try {
+        if (typeof renderVipTopupBanner === "function") renderVipTopupBanner();
+    } catch (e) { console.error(e); }
 
-        db.collection('services').doc(gameId).collection('products').orderBy('price', 'asc').get()
-            .then((snapshot) => {
-                loader.classList.add('hidden');
-                if(snapshot.empty) {
-                    grid.innerHTML = `<div class="col-span-2 text-center text-gray-700 py-4">No packages available</div>`;
-                    return;
-                }
-                snapshot.forEach(doc => {
-                    const prod = doc.data();
-                    const card = document.createElement('div');
-                    card.className = "product-card";
-                    card.onclick = () => selectProduct(card, prod.name, prod.price, doc.id);
-                    
-                    let stockBadge = "";
-                    if(selectedGameType === 'code' || selectedGameType === 'auto-topup') {
-                         const count = prod.stockCount || 0;
-                         stockBadge = (count > 0) ? `` : `<span class="text-[9px] text-red-500 bg-red-100 px-1 rounded ml-1">Stock Out</span>`;
-                    }
+    // এখানে orderBy বাদ দেওয়া হয়েছে যাতে কোনো এরর না আসে
+    db.collection('services').doc(gameId).collection('products').get()
+        .then((snapshot) => {
+            if (currentTopupGameId !== gameId) return;
+            loader.classList.add('hidden');
+            
+            if (snapshot.empty) {
+                grid.innerHTML = `<div class="col-span-2 text-center text-gray-500 py-4 text-sm font-bold">এই গেমে এখনো কোনো প্যাকেজ যুক্ত করা হয়নি।</div>`;
+                return;
+            }
 
-                    card.innerHTML = `
-                        <div class="flex items-center">
-                            <div class="product-bullet"></div>
-                            <div>
-                                <span class="text-xs font-bold text-gray-600 block">${prod.name} ${stockBadge}</span>
-                            </div>
-                        </div>
-                        <span class="text-sky-600 font-bold text-sm">৳${prod.price}</span>`;
-                    grid.appendChild(card);
-                });
+            snapshot.forEach(doc => {
+                topupProducts.push({ id: doc.id, data: doc.data() });
+                vipProductMap[doc.id] = doc.data();
             });
+            renderTopupProducts();
+        })
+        .catch((error) => {
+            console.error("Firebase Error:", error);
+            loader.classList.add('hidden');
+            grid.innerHTML = `<div class="col-span-2 text-center text-red-500 py-4 text-xs font-bold">ফায়ারবেস রুলস চেক করুন! <br>(Error: ${error.message})</div>`;
+        });
+}
+    function renderTopupProducts() {
+        const grid = document.getElementById('products-grid');
+        grid.innerHTML = "";
+        if (topupProducts.length === 0) {
+            grid.innerHTML = `<div class="col-span-2 text-center text-gray-700 py-4">No packages available</div>`;
+            return;
+        }
+        if (selectedProduct && vipLockInfo(selectedGameId, selectedProduct.id)) {
+            selectedProduct = null;
+            document.getElementById('total-price').innerText = "0";
+        }
+        topupProducts.forEach(({ id, data: prod }) => {
+            const lock = vipLockInfo(selectedGameId, id);
+            const card = document.createElement('div');
+            card.className = "product-card" + (lock ? " vip-locked" : "") + ((!lock && selectedProduct && selectedProduct.id === id) ? " selected" : "");
+            card.onclick = lock ? () => vipShowLockedMsg(lock) : () => selectProduct(card, prod.name, prod.price, id);
+
+    let stockBadge = "";
+
+if (selectedGameType === 'code' || selectedGameType === 'auto-topup') {
+    const count = Math.max(0, Number(prod.stockCount || 0));
+
+    stockBadge = count > 0
+        ? `<span style="display:inline-block; white-space:nowrap; background:#dcfce7; color:#16a34a; font-size:10px; font-weight:700; padding:2px 5px; border-radius:4px; line-height:1.2; margin-top:3px;">In Stock</span>`
+        : `<span style="display:inline-block; white-space:nowrap; background:#ffe4e6; color:#e11d48; font-size:10px; font-weight:700; padding:2px 5px; border-radius:4px; line-height:1.2; margin-top:3px;">Stock Out</span>`;
+}
+        const lockBadge = lock ? `<span class="text-[10px] text-red-500 font-bold block mt-1"><i class="fas fa-lock"></i> VIP Only</span>` : "";
+
+card.innerHTML = `
+    <div class="flex items-center ${lock ? 'opacity-60' : ''}">
+        <div class="product-bullet"></div>
+        <div>
+   <span class="text-xs font-bold text-gray-600 block">${prod.name}</span>
+<div class="mt-1">${stockBadge}</div>
+    </div>
+    <span class="text-sky-600 font-bold text-sm ${lock ? 'opacity-60' : ''}">৳${prod.price}</span>`;
+            grid.appendChild(card);
+        });
     }
 
     function selectProduct(element, name, price, id) {
@@ -1699,7 +1988,8 @@ async function loadGamesAndCategories() {
         }
         
         if(!selectedProduct) return Swal.fire({ icon: 'warning', title: 'Select Pack', text: 'Please select a recharge package!' });
-        
+        const vipLock = vipLockInfo(selectedGameId, selectedProduct.id);
+        if (vipLock) { vipShowLockedMsg(vipLock); return; }
         // --- LOGIC BRANCHING START ---
         
         if (selectedPaymentMethod === 'instant') {
