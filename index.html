@@ -2959,7 +2959,7 @@ ${front}
 
         function resolveUserPhoto(u, uid) {
             u = u || {};
-            if (u.photoURL && u.useCustomAvatar !== true) return u.photoURL;
+            if (u.photoURL) return u.photoURL;
             if (typeof u.avatar === 'number') return makeAvatar(u.avatar);
             return makeAvatar(hashUid(uid || u.id || ''));
         }
@@ -2989,10 +2989,12 @@ ${front}
             window._currentAvatarIdx = (idx === null) ? hashUid(uid) : idx;
             window._usingGooglePhoto = !!(data.photoURL && data.useCustomAvatar !== true);
             window._googlePhotoURL = data.photoURL || '';
+            const penEl = document.querySelector('#drawer-avatar + span');
+            if (penEl) penEl.style.display = data.photoURL ? 'none' : '';
         }
 
         function openAvatarPicker() {
-            if (!currentUser) return;
+            if (!currentUser || window._googlePhotoURL) return;
             const grid = document.getElementById('avatar-grid');
             grid.innerHTML = '';
             if (window._googlePhotoURL) {
@@ -4437,7 +4439,7 @@ async function runAutoTopUp(playerId) {
             const container = document.getElementById('latest-orders-list');
             if (!container) return;
 
-            db.collection('orders').orderBy('date', 'desc').limit(5)
+            db.collection('orders').orderBy('date', 'desc').limit(10)
                 .onSnapshot(async (snapshot) => {
                     if (snapshot.empty) {
                         container.innerHTML = '<div class="text-center text-gray-500 text-sm py-4">No recent orders</div>';
