@@ -2814,6 +2814,8 @@
                             createdAt: new Date(),
                             photoURL: user.photoURL
                         });
+                    } else if (user.photoURL) {
+                        userRef.set({ photoURL: user.photoURL }, { merge: true });
                     }
                 });
                 showSec('home');
@@ -2955,32 +2957,54 @@ ${front}
             return makeAvatar(typeof idx === 'number' ? idx : hashUid(uid));
         }
 
+        function resolveUserPhoto(u, uid) {
+            u = u || {};
+            if (u.photoURL && u.useCustomAvatar !== true) return u.photoURL;
+            if (typeof u.avatar === 'number') return makeAvatar(u.avatar);
+            return makeAvatar(hashUid(uid || u.id || ''));
+        }
+        function avatarFallbackAttr(u, uid) {
+            const fb = (typeof u.avatar === 'number') ? makeAvatar(u.avatar) : makeAvatar(hashUid(uid || u.id || ''));
+            return `referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fb}'"`;
+        }
+
         function applyUserProfileUI(uid, data, userName, userEmail) {
             const idx = (typeof data.avatar === 'number') ? data.avatar : null;
-            const src = getAvatarSrc(uid, idx);
+            const src = resolveUserPhoto(data, uid);
             const set = (id, fn) => {
                 const el = document.getElementById(id);
                 if (el) fn(el);
             };
-            set('header-profile-img', el => el.src = src);
-            set('drawer-avatar', el => el.src = src);
+            const fbSrc = getAvatarSrc(uid, idx);
+            const safeSet = el => { el.referrerPolicy = 'no-referrer'; el.onerror = () => { el.onerror = null; el.src = fbSrc; }; el.src = src; };
+            set('header-profile-img', safeSet);
+            set('drawer-avatar', safeSet);
             set('drawer-name', el => el.textContent = userName);
             set('drawer-email', el => el.textContent = userEmail);
             set('acc-profile-img', el => {
-                el.src = src;
+                safeSet(el);
                 el.classList.remove('hidden');
             });
             set('profile-initial', el => el.classList.add('hidden'));
             window._currentAvatarIdx = (idx === null) ? hashUid(uid) : idx;
+            window._usingGooglePhoto = !!(data.photoURL && data.useCustomAvatar !== true);
+            window._googlePhotoURL = data.photoURL || '';
         }
 
         function openAvatarPicker() {
             if (!currentUser) return;
             const grid = document.getElementById('avatar-grid');
             grid.innerHTML = '';
+            if (window._googlePhotoURL) {
+                const g = document.createElement('button');
+                g.className = 'aspect-square rounded-full overflow-hidden border-4 active:scale-95 transition ' + (window._usingGooglePhoto ? 'border-blue-500' : 'border-transparent');
+                g.innerHTML = `<img src="${window._googlePhotoURL}" referrerpolicy="no-referrer" class="w-full h-full object-cover">`;
+                g.onclick = useGooglePhoto;
+                grid.appendChild(g);
+            }
             AVATAR_STYLES.forEach((_, i) => {
                 const b = document.createElement('button');
-                const sel = (i === window._currentAvatarIdx);
+                const sel = (!window._usingGooglePhoto && i === window._currentAvatarIdx);
                 b.className = 'aspect-square rounded-full overflow-hidden border-4 active:scale-95 transition ' + (sel ? 'border-blue-500' : 'border-transparent');
                 b.innerHTML = `<img src="${makeAvatar(i)}" class="w-full h-full object-cover">`;
                 b.onclick = () => chooseAvatar(i);
@@ -2993,10 +3017,18 @@ ${front}
             document.getElementById('avatar-modal').classList.add('hidden');
         }
 
+        function useGooglePhoto() {
+            if (!currentUser) return;
+            db.collection('users').doc(currentUser.uid).set({ useCustomAvatar: false }, { merge: true })
+                .then(closeAvatarPicker)
+                .catch(err => Swal.fire('Error', err.message, 'error'));
+        }
+
         function chooseAvatar(i) {
             if (!currentUser) return;
             db.collection('users').doc(currentUser.uid).set({
-                    avatar: i
+                    avatar: i,
+                    useCustomAvatar: true
                 }, {
                     merge: true
                 })
@@ -3056,7 +3088,14 @@ ${front}
                 document.getElementById('header-login-container').classList.add('hidden');
                 document.getElementById('header-balance-container').classList.remove('hidden');
                 document.getElementById('header-profile-btn').classList.remove('hidden');
-                document.getElementById('header-profile-img').src = getAvatarSrc(user.uid, null);
+                document.getElementById('header-profile-img').src = user.photoURL || getAvatarSrc(user.uid, null);
+                if (user.photoURL && user.providerData.some(p => p.providerId === 'google.com')) {
+                    db.collection('users').doc(user.uid).get().then(d => {
+                        if (d.exists && d.data().photoURL !== user.photoURL) {
+                            db.collection('users').doc(user.uid).set({ photoURL: user.photoURL }, { merge: true });
+                        }
+                    }).catch(() => {});
+                }
 
                 loadUserData(user.uid);
                 calculateUserStats(user.uid);
@@ -4390,9 +4429,8 @@ async function runAutoTopUp(playerId) {
         const _roUserCache = {};
 
         function getOrderUserPhoto(u, fallbackPhoto) {
-            if (u && u.photoURL) return u.photoURL; // ১. Gmail ছবি
-            if (u && typeof u.avatar === 'number') return makeAvatar(u.avatar); // ২. সিলেক্ট করা অবতার
-            return fallbackPhoto || null; // ৩. না থাকলে প্রথম অক্ষর
+            if (u) return resolveUserPhoto(u, u.id);
+            return fallbackPhoto || null;
         }
 
         function loadRecentOrdersGlobal() {
@@ -4414,7 +4452,7 @@ async function runAutoTopUp(playerId) {
                     await Promise.all(missing.map(async (id) => {
                         try {
                             const s = await db.collection('users').doc(id).get();
-                            _roUserCache[id] = s.exists ? s.data() : null;
+                            _roUserCache[id] = s.exists ? Object.assign({id: id}, s.data()) : null;
                         } catch (e) {
                             _roUserCache[id] = null;
                         }
@@ -5105,7 +5143,7 @@ async function runAutoTopUp(playerId) {
                     .sort((a, b) => Number(b.lifetimeDepositPoints || 0) - Number(a.lifetimeDepositPoints || 0))
                     .slice(0, 10);
 
-                const lbPhoto = (u) => (typeof u.avatar === 'number' ? makeAvatar(u.avatar) : (u.photoURL || null)) || `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name || 'User')}&background=random`;
+                const lbPhoto = (u) => resolveUserPhoto(u, u.id);
                 const lbPts = (u) => Number(u.lifetimeDepositPoints || 0);
 
                 const LB_THEME = {
@@ -5152,7 +5190,7 @@ async function runAutoTopUp(playerId) {
                         <div class="absolute -top-8 -left-8 w-24 h-24 bg-white/60 rounded-full blur-2xl"></div>
                         <div class="absolute top-2 left-2 z-10">${lbShield(rank, th.badge, 44)}</div>
                         <div class="w-[88px] h-[88px] mx-auto rounded-full overflow-hidden bg-white" style="box-shadow:0 0 0 3px #fff, 0 0 0 6px ${th.ring}, 0 6px 14px rgba(0,0,0,.12);">
-                            <img src="${lbPhoto(u)}" class="w-full h-full object-cover">
+                            <img src="${lbPhoto(u)}" ${avatarFallbackAttr(u, u.id)} class="w-full h-full object-cover">
                         </div>
                         <h4 class="font-extrabold text-gray-900 text-[18px] mt-4 truncate">${u.name || 'User'}</h4>
                         <p class="text-[13px] font-bold ${tier.color} flex items-center justify-center gap-1.5 mt-1"><i class="fas ${tier.icon}"></i> ${tier.name}</p>
@@ -5173,7 +5211,7 @@ async function runAutoTopUp(playerId) {
                     <div class="lb-shine flex items-center gap-3 w-full px-3 py-2.5 rounded-2xl mb-2 border border-[#f3dcc0] bg-white shadow-sm">
                         <div class="shrink-0">${lbShield(i + 1, ['#2b3a67', '#0f1a3d'], 38)}</div>
                         <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gray-200 bg-gray-100">
-                            <img src="${lbPhoto(user)}" class="w-full h-full object-cover">
+                            <img src="${lbPhoto(user)}" ${avatarFallbackAttr(user, user.id)} class="w-full h-full object-cover">
                         </div>
                         <div class="flex-1 min-w-0 flex flex-col">
                             <span class="text-[14px] font-extrabold text-gray-900 truncate">${user.name || 'User'}</span>
@@ -6496,6 +6534,40 @@ async function runAutoTopUp(playerId) {
             }
         });
     </script>
+
+<style>
+/* 4X TOPUP - Disable ONLY white shine streaks */
+
+/* Header, banner, leaderboard and common shine */
+.lb-shine::after,
+.rj-shine::after,
+.rj-shine-sm::after,
+
+/* Game cards and selected product cards */
+.pcard-img::after,
+.product-card.selected::after,
+
+/* Payment cards */
+.pay-option-card.selected::after,
+
+/* Refer section */
+#refer-sec .r-shine::after,
+
+/* VIP card */
+.vx-head::after,
+.vx-fill::after,
+.vx-win::after,
+
+/* Rank card */
+.rk-shine-bar,
+
+/* App install banner */
+#installBanner .ib-card::before {
+    display: none !important;
+    animation: none !important;
+}
+</style>
+
 </body>
 
 </html>
